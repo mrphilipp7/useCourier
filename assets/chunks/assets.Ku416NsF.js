@@ -1,0 +1,1 @@
+var e=`/headless-upload/assets/logo.Bnw43ncB.svg`,t=`/headless-upload/assets/logo-light.DwcuEQTt.svg`;export{e as n,t};
