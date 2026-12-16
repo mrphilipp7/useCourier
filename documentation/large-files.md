@@ -1,6 +1,6 @@
 # Large File Uploads
 
-Chunking is the advanced upload path for files that should not be sent in one request. When enabled, `useCourier` splits a large file into smaller pieces and sends those pieces sequentially to your chunk endpoint.
+Chunking is the advanced upload path for files that should not be sent in one request. When enabled, `useUpload` splits a large file into smaller pieces and sends those pieces sequentially to your chunk endpoint.
 
 ## When chunking starts
 
@@ -9,9 +9,9 @@ Chunking is enabled with the `fileChunking` option. A file is chunked only when 
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -23,9 +23,9 @@ const { addFile } = useCourier({
 ```
 
 ```ts [Vue]
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -53,7 +53,7 @@ All sizes are measured in bytes. For example, `10 * 1024 * 1024` represents 10 M
 
 ## How a chunked upload works
 
-For a file with a size of 12 MiB and a `chunkSize` of 5 MiB, `useCourier` sends three requests:
+For a file with a size of 12 MiB and a `chunkSize` of 5 MiB, `useUpload` sends three requests:
 
 1. Chunk `0`: bytes `0` through `5 MiB`
 2. Chunk `1`: bytes `5 MiB` through `10 MiB`
@@ -74,7 +74,7 @@ The final chunk response becomes the `data` value returned by `addFile` or `retr
 
 Progress is reported as the total number of bytes sent across all chunks, not just the current chunk. This means the `uploadProgress` value continues smoothly from one chunk to the next.
 
-If a chunk fails, `useCourier` retries that chunk up to `maxChunkRetries` additional times before marking the upload as failed. Cancellation is not retried. Calling `removeFile` aborts the active request and removes the file from the tracked list.
+If a chunk fails, `useUpload` retries that chunk up to `maxChunkRetries` additional times before marking the upload as failed. Cancellation is not retried. Calling `removeFile` aborts the active request and removes the file from the tracked list.
 
 Calling `retryUpload` after a chunked upload fails resumes from the chunk that failed — the same `uploadId`, picking up at that `chunkIndex` — rather than starting over. If `chunkSize` or `route` changed since the failure, it starts over under a new `uploadId` instead, since chunks of a different size would corrupt the file. See [Upload Lifecycle](/upload-lifecycle) for the full explanation, including the other case (a page reload mid-upload) that still starts over from scratch.
 

@@ -1,16 +1,13 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import React from "react";
 import { act, renderHook } from "@testing-library/react";
-import { createCourier } from "../package/use-courier/create-courier.js";
-import { getOverallUploadState } from "../package/use-courier/overall.js";
+import { createUploader } from "../package/headless-upload/create-uploader.js";
+import { getOverallUploadState } from "../package/headless-upload/overall.js";
 import {
   UploadCancelledError,
-  useCourier,
-} from "../package/use-courier/index.js";
-import type {
-  CourierOptions,
-  UseCourierProps,
-} from "../package/use-courier/index.js";
+  useUpload,
+} from "../package/headless-upload/index.js";
+import type { UploadOptions } from "../package/headless-upload/index.js";
 import { MockXMLHttpRequest } from "./mock-xhr.js";
 
 function makeFile(sizeInBytes = 4, name = "test.txt") {
@@ -31,53 +28,53 @@ afterEach(() => {
 });
 
 // #34: the core runs without React — no renderHook, no act().
-describe("createCourier", () => {
+describe("createUploader", () => {
   test("uploads a file and notifies subscribers on every change", async () => {
-    const courier = createCourier<{ ok: true }>(() => ({
+    const uploader = createUploader<{ ok: true }>(() => ({
       url: "/api/uploads",
     }));
     const listener = mock();
-    courier.subscribe(listener);
+    uploader.subscribe(listener);
 
-    const upload = courier.addFile(makeFile());
-    expect(courier.getFiles()[0]?.status).toBe("uploading");
+    const upload = uploader.addFile(makeFile());
+    expect(uploader.getFiles()[0]?.status).toBe("uploading");
 
     MockXMLHttpRequest.last.emitUploadProgress(50);
-    expect(courier.getFiles()[0]?.uploadProgress).toBe(50);
+    expect(uploader.getFiles()[0]?.uploadProgress).toBe(50);
 
     MockXMLHttpRequest.last.respondWith(200, { ok: true });
     expect(await upload).toEqual({ success: true, data: { ok: true } });
-    expect(courier.getFiles()[0]?.status).toBe("done");
+    expect(uploader.getFiles()[0]?.status).toBe("done");
     // added, progress, done
     expect(listener).toHaveBeenCalledTimes(3);
   });
 
   test("getFiles returns the same array until something changes", () => {
-    const courier = createCourier(() => ({ url: "/api/uploads" }));
-    const before = courier.getFiles();
-    expect(courier.getFiles()).toBe(before);
+    const uploader = createUploader(() => ({ url: "/api/uploads" }));
+    const before = uploader.getFiles();
+    expect(uploader.getFiles()).toBe(before);
 
-    void courier.addFile(makeFile());
-    expect(courier.getFiles()).not.toBe(before);
+    void uploader.addFile(makeFile());
+    expect(uploader.getFiles()).not.toBe(before);
   });
 
   test("an unsubscribed listener isn't called", () => {
-    const courier = createCourier(() => ({ url: "/api/uploads" }));
+    const uploader = createUploader(() => ({ url: "/api/uploads" }));
     const listener = mock();
-    const unsubscribe = courier.subscribe(listener);
+    const unsubscribe = uploader.subscribe(listener);
     unsubscribe();
 
-    void courier.addFile(makeFile());
+    void uploader.addFile(makeFile());
     expect(listener).not.toHaveBeenCalled();
   });
 
   test("reads options through getOptions on every use, so changes apply", () => {
     let url = "/api/v1/uploads";
-    const courier = createCourier(() => ({ url }));
+    const uploader = createUploader(() => ({ url }));
 
-    void courier.addFile(makeFile());
+    void uploader.addFile(makeFile());
     url = "/api/v2/uploads";
-    void courier.addFile(makeFile());
+    void uploader.addFile(makeFile());
 
     expect(MockXMLHttpRequest.instances.map((x) => x.url)).toEqual([
       "/api/v1/uploads",
@@ -86,10 +83,10 @@ describe("createCourier", () => {
   });
 
   test("abortAll cancels in-flight uploads", async () => {
-    const courier = createCourier(() => ({ url: "/api/uploads" }));
+    const uploader = createUploader(() => ({ url: "/api/uploads" }));
 
-    const upload = courier.addFile(makeFile());
-    courier.abortAll();
+    const upload = uploader.addFile(makeFile());
+    uploader.abortAll();
 
     expect(MockXMLHttpRequest.last.aborted).toBe(true);
     expect(((await upload) as { error: Error }).error).toBeInstanceOf(
@@ -99,7 +96,7 @@ describe("createCourier", () => {
 
   test("abortAll cancels an upload still waiting on async headers", async () => {
     let resolveHeaders!: (headers: Record<string, string>) => void;
-    const courier = createCourier(() => ({
+    const uploader = createUploader(() => ({
       url: "/api/uploads",
       headers: () =>
         new Promise<Record<string, string>>((resolve) => {
@@ -107,8 +104,8 @@ describe("createCourier", () => {
         }),
     }));
 
-    const upload = courier.addFile(makeFile());
-    courier.abortAll();
+    const upload = uploader.addFile(makeFile());
+    uploader.abortAll();
     resolveHeaders({});
 
     expect(((await upload) as { error: Error }).error).toBeInstanceOf(
@@ -117,11 +114,11 @@ describe("createCourier", () => {
     expect(MockXMLHttpRequest.instances).toHaveLength(0);
   });
 
-  test("the courier keeps working after abortAll", async () => {
-    const courier = createCourier(() => ({ url: "/api/uploads" }));
-    courier.abortAll();
+  test("the uploader keeps working after abortAll", async () => {
+    const uploader = createUploader(() => ({ url: "/api/uploads" }));
+    uploader.abortAll();
 
-    const upload = courier.addFile(makeFile());
+    const upload = uploader.addFile(makeFile());
     MockXMLHttpRequest.last.respondWith(200, {});
 
     expect(await upload).toMatchObject({ success: true });
@@ -131,19 +128,19 @@ describe("createCourier", () => {
 describe("chunk resume only reuses matching chunking settings", () => {
   /** Fails a 12-byte file at chunk 1 of 3 (5-byte chunks, no chunk retries). */
   async function failAtChunk1(
-    courier: ReturnType<typeof createCourier>,
+    uploader: ReturnType<typeof createUploader>,
   ): Promise<string> {
-    const upload = courier.addFile(makeFile(12));
+    const upload = uploader.addFile(makeFile(12));
     MockXMLHttpRequest.last.respondWith(200, {});
     await Promise.resolve();
     MockXMLHttpRequest.last.respondWithNetworkError();
     await upload;
-    return courier.getFiles()[0]!.id;
+    return uploader.getFiles()[0]!.id;
   }
 
   test("a retry after chunkSize changes starts over under a new uploadId", async () => {
     let chunkSize = 5;
-    const courier = createCourier(() => ({
+    const uploader = createUploader(() => ({
       url: "/api/uploads",
       fileChunking: {
         route: "/api/chunks",
@@ -152,11 +149,11 @@ describe("chunk resume only reuses matching chunking settings", () => {
         maxChunkRetries: 0,
       },
     }));
-    const id = await failAtChunk1(courier);
+    const id = await failAtChunk1(uploader);
     const uploadId = MockXMLHttpRequest.last.body?.get("uploadId");
 
     chunkSize = 4;
-    void courier.retryUpload(id);
+    void uploader.retryUpload(id);
 
     // Resuming at chunk 1 with 4-byte chunks would send bytes 4-8 as the
     // chunk the server expects to hold bytes 5-10, corrupting the file.
@@ -164,20 +161,20 @@ describe("chunk resume only reuses matching chunking settings", () => {
     expect(first.body?.get("chunkIndex")).toBe("0");
     expect(first.body?.get("totalChunks")).toBe("3");
     expect(first.body?.get("uploadId")).not.toBe(uploadId);
-    expect(courier.getFiles()[0]?.uploadProgress).toBe(0);
+    expect(uploader.getFiles()[0]?.uploadProgress).toBe(0);
   });
 
   test("a retry after route changes starts over under a new uploadId", async () => {
     let route = "/api/chunks";
-    const courier = createCourier(() => ({
+    const uploader = createUploader(() => ({
       url: "/api/uploads",
       fileChunking: { route, threshold: 10, chunkSize: 5, maxChunkRetries: 0 },
     }));
-    const id = await failAtChunk1(courier);
+    const id = await failAtChunk1(uploader);
     const uploadId = MockXMLHttpRequest.last.body?.get("uploadId");
 
     route = "/api/v2/chunks";
-    void courier.retryUpload(id);
+    void uploader.retryUpload(id);
 
     expect(MockXMLHttpRequest.last.url).toBe("/api/v2/chunks");
     expect(MockXMLHttpRequest.last.body?.get("chunkIndex")).toBe("0");
@@ -186,7 +183,7 @@ describe("chunk resume only reuses matching chunking settings", () => {
 
   test("a whole-file retry drops the resume point", async () => {
     let chunked = true;
-    const courier = createCourier(() => ({
+    const uploader = createUploader(() => ({
       url: "/api/uploads",
       fileChunking: chunked
         ? {
@@ -197,16 +194,16 @@ describe("chunk resume only reuses matching chunking settings", () => {
           }
         : undefined,
     }));
-    const id = await failAtChunk1(courier);
+    const id = await failAtChunk1(uploader);
 
     chunked = false;
-    const wholeFile = courier.retryUpload(id);
+    const wholeFile = uploader.retryUpload(id);
     MockXMLHttpRequest.last.respondWithNetworkError();
     await wholeFile;
 
     // Chunking back on: the old resume point must not come back to life.
     chunked = true;
-    void courier.retryUpload(id);
+    void uploader.retryUpload(id);
     expect(MockXMLHttpRequest.last.body?.get("chunkIndex")).toBe("0");
   });
 });
@@ -226,11 +223,11 @@ describe("overall and transport edge cases", () => {
       throw new SyntaxError("Invalid URL");
     };
     try {
-      const courier = createCourier(() => ({ url: "http://[bad" }));
-      const result = await courier.addFile(makeFile());
+      const uploader = createUploader(() => ({ url: "http://[bad" }));
+      const result = await uploader.addFile(makeFile());
       expect(result.success).toBe(false);
 
-      courier.removeFile(courier.getFiles()[0]!.id);
+      uploader.removeFile(uploader.getFiles()[0]!.id);
       expect(MockXMLHttpRequest.last.aborted).toBe(false);
     } finally {
       MockXMLHttpRequest.prototype.open = open;
@@ -238,7 +235,7 @@ describe("overall and transport edge cases", () => {
   });
 });
 
-describe("useCourier under React Strict Mode", () => {
+describe("useUpload under React Strict Mode", () => {
   // Strict Mode mounts, unmounts, and remounts once in development, which
   // runs the hook's abortAll cleanup before the component is really used.
   const wrapper = ({ children }: { children: React.ReactNode }) =>
@@ -246,7 +243,7 @@ describe("useCourier under React Strict Mode", () => {
 
   test("uploads still work after the dev-only remount", async () => {
     const { result } = renderHook(
-      () => useCourier<{ ok: true }>({ url: "/api/uploads" }),
+      () => useUpload<{ ok: true }>({ url: "/api/uploads" }),
       { wrapper },
     );
 
@@ -266,14 +263,14 @@ describe("useCourier under React Strict Mode", () => {
 
   test("async headers still resolve into a request after the remount", async () => {
     let resolveHeaders!: (headers: Record<string, string>) => void;
-    const options: CourierOptions = {
+    const options: UploadOptions = {
       url: "/api/uploads",
       headers: () =>
         new Promise((resolve) => {
           resolveHeaders = resolve;
         }),
     };
-    const { result } = renderHook(() => useCourier(options), { wrapper });
+    const { result } = renderHook(() => useUpload(options), { wrapper });
 
     act(() => {
       void result.current.addFile(makeFile());
@@ -292,7 +289,7 @@ describe("useCourier under React Strict Mode", () => {
 
   test("unmounting for real still cancels uploads", async () => {
     const { result, unmount } = renderHook(
-      () => useCourier({ url: "/api/uploads" }),
+      () => useUpload({ url: "/api/uploads" }),
       { wrapper },
     );
 
@@ -307,17 +304,5 @@ describe("useCourier under React Strict Mode", () => {
     expect((outcome as { error: Error }).error).toBeInstanceOf(
       UploadCancelledError,
     );
-  });
-});
-
-describe("CourierOptions rename", () => {
-  test("the deprecated UseCourierProps alias still type-checks", () => {
-    // Compile-time check: both names describe the same options.
-    const options: UseCourierProps<{ url: string }> = {
-      url: "/api/uploads",
-      onUploadSuccess: ({ data }) => void data.url,
-    };
-    const renamed: CourierOptions<{ url: string }> = options;
-    expect(renamed).toBe(options);
   });
 });

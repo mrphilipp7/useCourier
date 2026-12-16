@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UploadItem } from "../../../package/use-courier/vue/index.js";
+import type { UploadItem } from "../../../package/headless-upload/vue/index.js";
 
 /** The file list both Vue demos render: progress bar, Retry, Remove. */
 defineProps<{ files: UploadItem[] }>();

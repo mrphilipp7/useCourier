@@ -28,7 +28,7 @@ export default tseslint.config(
   // React's hook rules only make sense for React code: the core is
   // framework-agnostic, and Vue composables follow different rules.
   {
-    files: ["package/use-courier/react/**/*.ts", "tests/**/*.{ts,tsx}"],
+    files: ["package/headless-upload/react/**/*.ts", "tests/**/*.{ts,tsx}"],
     ignores: ["tests/vue*.test.ts"],
     plugins: {
       "react-hooks": reactHooks,

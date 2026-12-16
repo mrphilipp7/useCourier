@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { useCourier } from "../../../package/use-courier/vue/index.js";
+import { useUpload } from "../../../package/headless-upload/vue/index.js";
 import { installDemoXHR } from "./demo-xhr";
 import VueDemoFileList from "./VueDemoFileList.vue";
 
@@ -13,7 +13,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => restoreXHR?.());
 
-const { files, overall, addFile, retryUpload, removeFile } = useCourier<{
+const { files, overall, addFile, retryUpload, removeFile } = useUpload<{
   url: string;
 }>({ url: "/demo/uploads" });
 
@@ -25,9 +25,9 @@ function handleFileChange(event: Event) {
 </script>
 
 <template>
-  <div class="courier-demo not-prose rounded-xl border bg-card p-4 text-sm">
+  <div class="upload-demo not-prose rounded-xl border bg-card p-4 text-sm">
     <p class="mb-3 text-muted-foreground">
-      This is the actual <code>use-courier/vue</code> composable, running
+      This is the actual <code>headless-upload/vue</code> composable, running
       natively in this page (the docs site is itself a Vue app), against a
       simulated upload, so no files leave your browser.
     </p>

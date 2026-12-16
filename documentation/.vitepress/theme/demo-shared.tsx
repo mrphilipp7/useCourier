@@ -11,7 +11,7 @@ import {
   AttachmentTitle,
 } from "./components/ui/attachment";
 import { Spinner } from "./components/ui/spinner";
-import type { UploadItem } from "../../../package/use-courier/index.js";
+import type { UploadItem } from "../../../package/headless-upload/index.js";
 import { installDemoXHR } from "./demo-xhr";
 
 /** Swaps the fake XHR onto globalThis for as long as the demo is mounted. */

@@ -2,13 +2,13 @@
 
 A React hook and Vue composable for tracking and managing file uploads.
 
-## What is useCourier?
+## What is headless-upload?
 
-`useCourier` is a React hook, and a Vue 3 composable, for uploading files while tracking their progress, status, errors, and completion lifecycle.
+`headless-upload` provides `useUpload`, a React hook and a Vue 3 composable for uploading files while tracking their progress, status, errors, and completion lifecycle.
 
 ## Features
 
-`useCourier` provides utilities for:
+`useUpload` provides utilities for:
 
 - Track upload progress for each file
 - Retry failed uploads
@@ -23,19 +23,19 @@ Choose your preferred package manager:
 ::: code-group
 
 ```bash [npm]
-npm install use-courier
+npm install headless-upload
 ```
 
 ```bash [yarn]
-yarn add use-courier
+yarn add headless-upload
 ```
 
 ```bash [pnpm]
-pnpm add use-courier
+pnpm add headless-upload
 ```
 
 ```bash [bun]
-bun add use-courier
+bun add headless-upload
 ```
 
 :::
@@ -47,10 +47,10 @@ It works with React 18 or 19, or Vue 3.3 and later. Install only the framework y
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 export function UploadForm() {
-  const { files, addFile } = useCourier({
+  const { files, addFile } = useUpload({
     url: "/api/uploads",
   });
 
@@ -74,9 +74,9 @@ export function UploadForm() {
 
 ```vue [Vue]
 <script setup lang="ts">
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
 });
 

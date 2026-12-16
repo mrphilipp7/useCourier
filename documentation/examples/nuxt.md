@@ -1,16 +1,16 @@
 # Nuxt
 
-This example uses Nuxt server routes to receive the `multipart/form-data` requests sent by `useCourier`, with the Vue composable on the client. It covers a basic upload first, then adds chunking as a separate advanced route.
+This example uses Nuxt server routes to receive the `multipart/form-data` requests sent by `useUpload`, with the Vue composable on the client. It covers a basic upload first, then adds chunking as a separate advanced route.
 
 ## Client setup
 
-Point `useCourier` at the server route from any component:
+Point `useUpload` at the server route from any component:
 
 ```vue
 <script setup lang="ts">
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/upload",
 });
 
@@ -28,7 +28,7 @@ function handleFileChange(event: Event) {
 </template>
 ```
 
-`useCourier` sends each file in the `file` field of a `multipart/form-data` request.
+`useUpload` sends each file in the `file` field of a `multipart/form-data` request.
 
 ## Server route
 
@@ -82,7 +82,7 @@ export default defineEventHandler(async (event) => {
 });
 ```
 
-The route returns the metadata shape expected by `useCourier`:
+The route returns the metadata shape expected by `useUpload`:
 
 ```json
 {
@@ -117,7 +117,7 @@ Local filesystem storage is suitable for local development or a self-hosted Node
 Once the basic upload works, configure a separate route for files larger than your chosen threshold:
 
 ```ts
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/upload",
   fileChunking: {
     route: "/api/upload/chunk",

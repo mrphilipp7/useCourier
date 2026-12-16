@@ -11,10 +11,10 @@ import {
 } from "vue";
 import {
   UploadCancelledError,
-  useCourier,
+  useUpload,
   XhrResponseError,
-} from "../package/use-courier/vue/index.js";
-import type { CourierOptions } from "../package/use-courier/vue/index.js";
+} from "../package/headless-upload/vue/index.js";
+import type { UploadOptions } from "../package/headless-upload/vue/index.js";
 import { MockXMLHttpRequest } from "./mock-xhr.js";
 
 function makeFile(sizeInBytes = 4, name = "test.txt") {
@@ -41,10 +41,10 @@ afterEach(() => {
   globalThis.XMLHttpRequest = originalXHR;
 });
 
-describe("useCourier (Vue)", () => {
+describe("useUpload (Vue)", () => {
   test("tracks a file through progress to done, with overall", async () => {
     const { result } = inScope(() =>
-      useCourier<{ url: string }>({ url: "/api/uploads" }),
+      useUpload<{ url: string }>({ url: "/api/uploads" }),
     );
 
     const upload = result.addFile(makeFile());
@@ -65,7 +65,7 @@ describe("useCourier (Vue)", () => {
   });
 
   test("files is reactive: watchers see every change", () => {
-    const { result } = inScope(() => useCourier({ url: "/api/uploads" }));
+    const { result } = inScope(() => useUpload({ url: "/api/uploads" }));
     const seen: string[] = [];
     watch(
       result.files,
@@ -82,7 +82,7 @@ describe("useCourier (Vue)", () => {
   test("a getter's options are re-read on every use", () => {
     const endpoint = ref("/api/v1/uploads");
     const { result } = inScope(() =>
-      useCourier(() => ({ url: endpoint.value })),
+      useUpload(() => ({ url: endpoint.value })),
     );
 
     void result.addFile(makeFile());
@@ -96,11 +96,11 @@ describe("useCourier (Vue)", () => {
   });
 
   test("a ref of options and a reactive() object are read latest too", () => {
-    const asRef = ref<CourierOptions>({ url: "/a" });
-    const asReactive = reactive<CourierOptions>({ url: "/b" });
+    const asRef = ref<UploadOptions>({ url: "/a" });
+    const asReactive = reactive<UploadOptions>({ url: "/b" });
     const { result } = inScope(() => ({
-      fromRef: useCourier(asRef),
-      fromReactive: useCourier(asReactive),
+      fromRef: useUpload(asRef),
+      fromReactive: useUpload(asReactive),
     }));
 
     asRef.value = { url: "/a2" };
@@ -119,7 +119,7 @@ describe("useCourier (Vue)", () => {
       "X-File-Name": item.file.name,
     }));
     const { result } = inScope(() =>
-      useCourier({ url: "/api/uploads", headers }),
+      useUpload({ url: "/api/uploads", headers }),
     );
 
     void result.addFile(makeFile(4, "photo.jpg"));
@@ -134,7 +134,7 @@ describe("useCourier (Vue)", () => {
     const onUploadSuccess = mock();
     const onUploadFinish = mock();
     const { result } = inScope(() =>
-      useCourier<{ url: string }>({
+      useUpload<{ url: string }>({
         url: "/api/uploads",
         onUploadSuccess,
         onUploadFinish,
@@ -155,13 +155,13 @@ describe("useCourier (Vue)", () => {
   test("retryUpload works from inside onUploadError", async () => {
     let retry: Promise<unknown> | undefined;
     const { result } = inScope(() => {
-      const courier = useCourier({
+      const uploader = useUpload({
         url: "/api/uploads",
         onUploadError: ({ item }) => {
-          if (!retry) retry = courier.retryUpload(item.id);
+          if (!retry) retry = uploader.retryUpload(item.id);
         },
       });
-      return courier;
+      return uploader;
     });
 
     const upload = result.addFile(makeFile());
@@ -174,7 +174,7 @@ describe("useCourier (Vue)", () => {
   });
 
   test("errors carry status like the React hook", async () => {
-    const { result } = inScope(() => useCourier({ url: "/api/uploads" }));
+    const { result } = inScope(() => useUpload({ url: "/api/uploads" }));
 
     const upload = result.addFile(makeFile());
     MockXMLHttpRequest.last.respondWithRaw(413, "too large");
@@ -186,7 +186,7 @@ describe("useCourier (Vue)", () => {
   });
 
   test("removeFile aborts the upload and drops the file", async () => {
-    const { result } = inScope(() => useCourier({ url: "/api/uploads" }));
+    const { result } = inScope(() => useUpload({ url: "/api/uploads" }));
 
     const upload = result.addFile(makeFile());
     result.removeFile(result.files.value[0]!.id);
@@ -200,7 +200,7 @@ describe("useCourier (Vue)", () => {
 
   test("disposing the scope cancels in-flight uploads", async () => {
     const { result, dispose } = inScope(() =>
-      useCourier({ url: "/api/uploads" }),
+      useUpload({ url: "/api/uploads" }),
     );
 
     const upload = result.addFile(makeFile());
@@ -215,7 +215,7 @@ describe("useCourier (Vue)", () => {
   test("disposing the scope cancels an upload waiting on async headers", async () => {
     let resolveHeaders!: (headers: Record<string, string>) => void;
     const { result, dispose } = inScope(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         headers: () =>
           new Promise<Record<string, string>>((resolve) => {
@@ -239,12 +239,12 @@ describe("useCourier (Vue)", () => {
     const originalWarn = console.warn;
     console.warn = warn;
     try {
-      const courier = useCourier({ url: "/api/uploads" });
-      const upload = courier.addFile(makeFile());
+      const uploader = useUpload({ url: "/api/uploads" });
+      const upload = uploader.addFile(makeFile());
       MockXMLHttpRequest.last.respondWith(200, {});
 
       expect(await upload).toMatchObject({ success: true });
-      expect(courier.files.value[0]?.status).toBe("done");
+      expect(uploader.files.value[0]?.status).toBe("done");
       expect(warn).not.toHaveBeenCalled();
     } finally {
       console.warn = originalWarn;
@@ -255,12 +255,12 @@ describe("useCourier (Vue)", () => {
     let addFile!: (file: File) => Promise<unknown>;
     const Uploader = defineComponent({
       setup() {
-        const courier = useCourier({ url: "/api/uploads" });
-        addFile = courier.addFile;
+        const uploader = useUpload({ url: "/api/uploads" });
+        addFile = uploader.addFile;
         return () =>
           h(
             "ul",
-            courier.files.value.map((item) =>
+            uploader.files.value.map((item) =>
               h("li", { key: item.id }, `${item.file.name}: ${item.status}`),
             ),
           );

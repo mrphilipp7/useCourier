@@ -1,7 +1,7 @@
 /**
  * A hand-rolled XMLHttpRequest double. happy-dom's real XHR implementation
  * doesn't dispatch upload progress events (only download progress), so it
- * can't exercise useCourier's progress tracking. This double gives tests
+ * can't exercise useUpload's progress tracking. This double gives tests
  * full control over when progress/load/error/abort fire.
  */
 

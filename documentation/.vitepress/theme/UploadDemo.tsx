@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { DemoFileList, useDemoXHR } from "./demo-shared";
-import { useCourier } from "../../../package/use-courier/index.js";
+import { useUpload } from "../../../package/headless-upload/index.js";
 
 export function UploadDemo() {
   const [simulateFailure, setSimulateFailure] = useState(false);
@@ -9,7 +9,7 @@ export function UploadDemo() {
 
   useDemoXHR(() => simulateFailureRef.current);
 
-  const { files, addFile, retryUpload, removeFile } = useCourier<{
+  const { files, addFile, retryUpload, removeFile } = useUpload<{
     ok: boolean;
     fileName: string;
   }>({
@@ -22,9 +22,9 @@ export function UploadDemo() {
   }
 
   return (
-    <div className="courier-demo not-prose rounded-xl border bg-card p-4">
+    <div className="upload-demo not-prose rounded-xl border bg-card p-4">
       <p className="mb-3 text-sm text-muted-foreground">
-        This is the actual <code>useCourier</code> hook, rendering Shadcn's{" "}
+        This is the actual <code>useUpload</code> hook, rendering Shadcn's{" "}
         <a
           href="https://ui.shadcn.com/docs/components/base/attachment"
           target="_blank"

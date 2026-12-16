@@ -3,7 +3,7 @@
 layout: home
 
 hero:
-  name: "useCourier"
+  name: "headless-upload"
   text: "File uploads with real progress"
   tagline: A headless React hook and Vue composable with XHR progress tracking, retries, cancellation, and chunked uploads for large files.
   actions:
@@ -12,7 +12,7 @@ hero:
       link: /get-started
     - theme: alt
       text: View on GitHub
-      link: https://github.com/mrphilipp7/useCourier
+      link: https://github.com/mrphilipp7/headless-upload
 
 features:
   - title: Real upload progress

@@ -4,10 +4,10 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: "useCourier",
+  title: "headless-upload",
   description:
-    "A headless React hook for file uploads with progress tracking, retries, cancellation, and chunked uploads for large files.",
-  base: "/useCourier/",
+    "A headless React hook and Vue 3 composable for file uploads with progress tracking, retries, cancellation, and chunked uploads for large files.",
+  base: "/headless-upload/",
   vite: {
     plugins: [react(), tailwindcss()],
   },
@@ -19,6 +19,10 @@ export default defineConfig({
           { text: "Getting Started", link: "/get-started" },
           { text: "Recipes", link: "/recipes" },
           { text: "Vue", link: "/vue" },
+          {
+            text: "Migrating from use-courier",
+            link: "/migrating-from-use-courier",
+          },
         ],
       },
       {
@@ -59,7 +63,7 @@ export default defineConfig({
     ],
 
     socialLinks: [
-      { icon: "github", link: "https://github.com/mrphilipp7/useCourier" },
+      { icon: "github", link: "https://github.com/mrphilipp7/headless-upload" },
     ],
   },
 });

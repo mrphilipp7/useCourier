@@ -1,8 +1,8 @@
-import type { UploadHeaders, UploadItem, CourierOptions } from "./types.js";
+import type { UploadHeaders, UploadItem, UploadOptions } from "./types.js";
 
-/** #20: the options that shape every upload request, as given to useCourier. */
+/** #20: the options that shape every upload request, as given to useUpload. */
 export type RequestOptions = Pick<
-  CourierOptions,
+  UploadOptions,
   "method" | "headers" | "withCredentials" | "fieldName" | "formFields"
 >;
 

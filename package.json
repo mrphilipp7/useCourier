@@ -1,15 +1,15 @@
 {
-  "name": "use-courier",
+  "name": "headless-upload",
   "version": "1.0.0",
   "private": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mrphilipp7/useCourier.git"
+    "url": "git+https://github.com/mrphilipp7/headless-upload.git"
   },
   "bugs": {
-    "url": "https://github.com/mrphilipp7/useCourier/issues"
+    "url": "https://github.com/mrphilipp7/headless-upload/issues"
   },
-  "homepage": "https://mrphilipp7.github.io/useCourier/",
+  "homepage": "https://mrphilipp7.github.io/headless-upload/",
   "description": "A headless React hook and Vue 3 composable for file uploads with progress tracking, retries, cancellation, and chunked uploads for large files.",
   "keywords": [
     "react",

@@ -3,7 +3,7 @@ import { getResumePercent, type ChunkResumeState } from "./chunked-upload.js";
 import { FileError } from "./errors.js";
 import { createId } from "./ids.js";
 import type { InFlightRequests } from "./transport.js";
-import type { UploadItem, UploadResult, CourierOptions } from "./types.js";
+import type { UploadItem, UploadResult, UploadOptions } from "./types.js";
 import { uploadFile } from "./upload-file.js";
 
 /**
@@ -13,7 +13,7 @@ import { uploadFile } from "./upload-file.js";
  * imports no framework. A framework adapter (the React hook) subscribes to
  * it and supplies the latest options through getOptions.
  */
-export type Courier<TUploadResponse> = {
+export type Uploader<TUploadResponse> = {
   /** The current file list. A new array after every change, so it can be compared by reference. */
   getFiles: () => UploadItem[];
   /** Calls listener after every change to the file list; returns an unsubscribe function. */
@@ -24,19 +24,19 @@ export type Courier<TUploadResponse> = {
   /**
    * Cancels every upload in progress — aborting in-flight requests and any
    * still waiting on async headers — for when the adapter goes away. The
-   * courier stays usable: uploads started afterward run normally.
+   * uploader stays usable: uploads started afterward run normally.
    */
   abortAll: () => void;
 };
 
 /**
- * Creates a courier. getOptions is called whenever an option or callback
+ * Creates an uploader. getOptions is called whenever an option or callback
  * is needed, so each read sees the adapter's latest options: an upload
  * outlives the render (or setup) it started in (#29).
  */
-export function createCourier<TUploadResponse>(
-  getOptions: () => CourierOptions<TUploadResponse>,
-): Courier<TUploadResponse> {
+export function createUploader<TUploadResponse>(
+  getOptions: () => UploadOptions<TUploadResponse>,
+): Uploader<TUploadResponse> {
   /**
    * The file list. Replaced (never mutated) on every change, and read
    * directly by every lookup, so a file is visible the moment addFile

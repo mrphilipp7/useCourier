@@ -1,14 +1,14 @@
 # Vue
 
-`use-courier` includes a Vue 3 composable with the same API and behavior as the React hook: progress, retries, cancellation, chunked uploads, request options, and every lifecycle callback. Import it from `use-courier/vue`. It needs Vue 3.3 or later, and React isn't required.
+`headless-upload` includes a Vue 3 composable with the same API and behavior as the React hook: progress, retries, cancellation, chunked uploads, request options, and every lifecycle callback. Import it from `headless-upload/vue`. It needs Vue 3.3 or later, and React isn't required.
 
 ## Basic usage
 
 ```vue
 <script setup lang="ts">
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
 });
 
@@ -34,7 +34,7 @@ function handleFileChange(event: Event) {
 
 Options, callbacks, `addFile`, `retryUpload`, `removeFile`, and the error classes are identical, so the examples on every other page apply to Vue too; they're written for React. Only these differ:
 
-|                         | React (`use-courier`)                              | Vue (`use-courier/vue`)                                                                           |
+|                         | React (`headless-upload`)                          | Vue (`headless-upload/vue`)                                                                       |
 | ----------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `files`                 | An array                                           | A ref: `files.value` in `<script>`, just `files` in the template                                  |
 | `overall`               | An object                                          | A computed ref                                                                                    |
@@ -47,12 +47,12 @@ When options depend on reactive state, pass a getter. It's called each time the 
 
 ```ts
 import { ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 import { getAccessToken } from "./auth";
 
 const folderId = ref("inbox");
 
-const { files, addFile } = useCourier(() => ({
+const { files, addFile } = useUpload(() => ({
   url: "/api/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -65,14 +65,14 @@ The whole options object is what can be reactive, not each field. Options like `
 
 ## Outside components
 
-`useCourier` works anywhere, including a Pinia store or a plain module. Uploads are cancelled automatically only when it's called inside a component's `setup` (or any `effectScope`), at the moment that scope ends. Anywhere else, uploads keep running until they finish or you call `removeFile`.
+`useUpload` works anywhere, including a Pinia store or a plain module. Uploads are cancelled automatically only when it's called inside a component's `setup` (or any `effectScope`), at the moment that scope ends. Anywhere else, uploads keep running until they finish or you call `removeFile`.
 
 ## TypeScript
 
 Pass your upload API's response type the same way as in React, and `data` in `onUploadSuccess` and the result of `addFile` are typed with it:
 
 ```ts
-const { files, addFile } = useCourier<{ url: string }>({
+const { files, addFile } = useUpload<{ url: string }>({
   url: "/api/uploads",
   onUploadSuccess: ({ item, data }) => {
     console.log(`${item.file.name} is at ${data.url}`);
@@ -80,4 +80,4 @@ const { files, addFile } = useCourier<{ url: string }>({
 });
 ```
 
-`use-courier/vue` also exports `CourierOptions` (the options type) and `UseCourierReturn` (what the composable returns).
+`headless-upload/vue` also exports `UploadOptions` (the options type) and `UseUploadReturn` (what the composable returns).

@@ -2,7 +2,7 @@
 import { ref } from "vue";
 
 type Framework = "react" | "vue";
-const STORAGE_KEY = "use-courier:framework";
+const STORAGE_KEY = "headless-upload:framework";
 
 // Shared by every FrameworkTabs instance, so choosing Vue in one demo
 // switches them all, and remembered across pages and visits.
