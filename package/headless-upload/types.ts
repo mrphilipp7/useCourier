@@ -68,7 +68,8 @@ export type UploadOptions<TUploadResponse = unknown> = {
   fieldName?: string;
   /** Extra form fields sent with every upload request, ahead of the file. A function is called once per request. */
   formFields?:
-    UploadFormFields | ((context: { item: UploadItem }) => UploadFormFields);
+    | UploadFormFields
+    | ((context: { item: UploadItem }) => UploadFormFields);
   /** Runs before the upload starts. Throw here to reject a file (e.g. failed validation) without aborting other files in the same batch. */
   beforeUpload?: ({ item }: { item: UploadItem }) => void;
   /** Runs on upload success, with the server's parsed response as data. */

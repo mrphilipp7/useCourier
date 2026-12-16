@@ -26,8 +26,7 @@ export function useUpload<TUploadResponse>(
 
   // One uploader per component instance, kept for its lifetime. createUploader
   // only stores the getter; it reads optionsRef later, during uploads, never
-  // during render — which this rule can't see from here.
-  // eslint-disable-next-line react-hooks/refs
+  // during render.
   const [uploader] = React.useState(() =>
     createUploader<TUploadResponse>(() => optionsRef.current),
   );

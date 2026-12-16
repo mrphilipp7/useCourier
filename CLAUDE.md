@@ -42,6 +42,14 @@ Before any commit, run the same sequence CI and the pre-push hook enforce: `lint
 
 (This split exists because editors only auto-discover a file literally named `tsconfig.json`; a separate test-only config was invisible to the IDE.)
 
+### Linting and formatting: Biome
+
+Biome does both, configured in `biome.json` and pinned to an exact version, since a Biome update can change formatting and rules. Update it deliberately and rerun `lint` and `format`.
+
+- **Biome can't read YAML frontmatter in Markdown and destroys it when formatting**, so `documentation/index.md`, the only page that has any, is excluded in `files.includes`. Exclude any other page that gains frontmatter.
+- The linter skips `documentation/`; the formatter doesn't.
+- Vue `<template>` blocks, and Vue code inside Markdown, aren't formatted. Nothing checks them, so keep them tidy by hand.
+
 ### The package (`package/headless-upload/`)
 
 The upload logic lives in a framework-agnostic core, `createUploader()` (`create-uploader.ts`), which imports no framework: it owns the file list and everything that changes it (`commitFiles`, `performUpload`, `addFile`, `retryUpload`, `removeFile`, `abortAll`) and exposes `getFiles`/`subscribe` like an external store. Each framework has a thin adapter over that core in its own folder, and adapters never copy core logic:
@@ -49,7 +57,7 @@ The upload logic lives in a framework-agnostic core, `createUploader()` (`create
 - `react/` — `use-upload.ts` (`useSyncExternalStore` for re-renders, `useLatest` for the latest props, `abortAll` on unmount) and `use-latest.ts`.
 - `vue/` — `use-upload.ts`: `files` is a `shallowRef` updated from `subscribe`, `overall` a `computed`, options a `MaybeRefOrGetter` resolved with `toValue()` on every read, and `abortAll` in `onScopeDispose`. The **whole options object** is the ref/getter, never each field, because `headers`, `formFields`, and the callbacks are functions that `toValue()` would call as getters.
 
-Public entry points, mapped in `package.json` `exports`: `"."` (`index.ts`, a permanent alias for React), `"./react"` (`react/index.ts`), `"./vue"` (`vue/index.ts`). Each re-exports the shared `errors.ts`/`types.ts`, so both frameworks share the same error classes. React and Vue are both **optional** peer dependencies, and neither adapter may import the other framework. `eslint-plugin-react-hooks` is scoped to `react/` and the React tests only.
+Public entry points, mapped in `package.json` `exports`: `"."` (`index.ts`, a permanent alias for React), `"./react"` (`react/index.ts`), `"./vue"` (`vue/index.ts`). Each re-exports the shared `errors.ts`/`types.ts`, so both frameworks share the same error classes. React and Vue are both **optional** peer dependencies, and neither adapter may import the other framework. Biome's React hook rules are scoped to `react/` and the React tests only (an override in `biome.json`).
 
 The stateless pieces the core uses are separate modules, none of which use React: `transport.ts` (the XHR wrapper), `request-options.ts` (headers and multipart body), `upload-file.ts` (whole-file vs chunked dispatch), `chunked-upload.ts` (chunking, chunk retries, resume state), `overall.ts` (the `overall` aggregate), `callbacks.ts` (`notify`, which runs a callback and reports anything it throws), and `ids.ts`. Keep that split: new upload logic goes in the core or a stateless module, never in an adapter. The core and every other internal module are unexported (the `exports` map blocks deep imports); making `createUploader` public was deliberately deferred (see the decisions on #34). The options type is `UploadOptions`.
 

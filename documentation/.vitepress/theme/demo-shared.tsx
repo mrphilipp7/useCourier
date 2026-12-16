@@ -19,7 +19,6 @@ export function useDemoXHR(shouldFail: () => boolean) {
   useEffect(
     () => installDemoXHR(shouldFail),
     // shouldFail is expected to read a ref, so installing once is enough.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 }
