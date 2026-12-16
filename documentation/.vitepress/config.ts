@@ -8,6 +8,13 @@ export default defineConfig({
   description:
     "A headless React hook and Vue 3 composable for file uploads with progress tracking, retries, cancellation, and chunked uploads for large files.",
   base: "/headless-upload/",
+  // VitePress doesn't add `base` to URLs in `head`, so it's spelled out here.
+  head: [
+    [
+      "link",
+      { rel: "icon", type: "image/svg+xml", href: "/headless-upload/icon.svg" },
+    ],
+  ],
   vite: {
     plugins: [react(), tailwindcss()],
   },
