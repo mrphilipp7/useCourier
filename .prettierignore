@@ -1,5 +1,0 @@
-dist
-node_modules
-bun.lock
-documentation/.vitepress/cache
-documentation/.vitepress/dist
