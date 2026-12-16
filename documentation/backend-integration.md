@@ -1,13 +1,13 @@
 # Backend Integration
 
-`useCourier` sends files using `multipart/form-data`. Your backend must expose an endpoint that accepts the uploaded file and returns a JSON response.
+`useUpload` sends files using `multipart/form-data`. Your backend must expose an endpoint that accepts the uploaded file and returns a JSON response.
 
 ## Standard uploads
 
 Configure the regular upload endpoint with `url`:
 
 ```tsx
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
 });
 ```
@@ -29,7 +29,7 @@ Your endpoint should:
 
 ## Response handling
 
-`useCourier` parses the response body as JSON. A successful response is returned through `addFile` or `retryUpload`:
+`useUpload` parses the response body as JSON. A successful response is returned through `addFile` or `retryUpload`:
 
 ```ts
 {
@@ -54,7 +54,7 @@ Use a `4xx` status for client errors, such as invalid files, and a `5xx` status 
 Send a token with `headers`, or cookies with `withCredentials`. Both apply to every request, including each chunk:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "https://api.example.com/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -75,7 +75,7 @@ A rejected token comes back as an `XhrResponseError` whose `status` is `401` or 
 For large files, configure a separate chunk endpoint:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -94,7 +94,7 @@ Files larger than `threshold` are sent to `route` in sequential requests. Each r
 | `chunkIndex`  | The zero-based index of the current chunk. |
 | `totalChunks` | The total number of chunks for the file.   |
 
-The final chunk response becomes the upload result returned by `useCourier`, so it must be valid JSON. Responses to earlier chunks are never read: any `2xx` status, including an empty `204`, counts as the chunk being received.
+The final chunk response becomes the upload result returned by `useUpload`, so it must be valid JSON. Responses to earlier chunks are never read: any `2xx` status, including an empty `204`, counts as the chunk being received.
 
 Before 0.4.0, every chunk response had to be valid JSON, and a non-JSON response left the upload stuck in `processing`.
 

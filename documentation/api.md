@@ -1,33 +1,33 @@
 # API Reference
 
-## `useCourier`
+## `useUpload`
 
 Creates an upload manager for files selected in a component. Import it for your framework:
 
 ```ts
-import { useCourier } from "use-courier"; // React (same as "use-courier/react")
-import { useCourier } from "use-courier/vue"; // Vue 3.3+
+import { useUpload } from "headless-upload"; // React (same as "headless-upload/react")
+import { useUpload } from "headless-upload/vue"; // Vue 3.3+
 ```
 
 Both take the same options and return the same functions. In Vue, `files` and `overall` are refs, and the options can be a ref or a getter; see [Vue](/vue). Most examples below are just options, which look the same in both; where the code differs, it's shown in React and Vue tabs.
 
 ```tsx
-const { files, addFile, retryUpload, removeFile } = useCourier({
+const { files, addFile, retryUpload, removeFile } = useUpload({
   url: "/api/uploads",
 });
 ```
 
-`useCourier` accepts a generic response type for the data returned by your upload API:
+`useUpload` accepts a generic response type for the data returned by your upload API:
 
 ```tsx
-const { addFile } = useCourier<UploadResponse>({
+const { addFile } = useUpload<UploadResponse>({
   url: "/api/uploads",
 });
 ```
 
 ### Options
 
-The options object's type is `CourierOptions`, exported from both `use-courier` and `use-courier/vue`. Its old name, `UseCourierProps`, still works.
+The options object's type is `UploadOptions`, exported from both `headless-upload` and `headless-upload/vue`.
 
 Every callback receives `{ item }` (plus `data` for `onUploadSuccess` and `error` for `onUploadError`), where `item` is the file's current state. See [How callbacks behave](/upload-lifecycle#how-callbacks-behave) for what `item` contains in each callback and what happens if a callback throws.
 
@@ -53,7 +53,7 @@ The HTTP method for every upload request, including chunk requests.
 Headers sent with every upload request, such as an `Authorization` token. Pass a function to compute them per file. It's called once per request, including every chunk and every retry, so it can return a fresh token each time, and it can be `async`:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -85,7 +85,7 @@ The form field the file, or each chunk, is sent under.
 Extra form fields sent with every upload request, ahead of the file so streaming parsers like Multer can read them before the file arrives:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   formFields: ({ item }) => ({
     folderId: currentFolder.id,
@@ -108,10 +108,10 @@ Runs before every upload attempt, including each `retryUpload`. Throw an error t
 - **Type:** `(context: { item: UploadItem; data: TUploadResponse }) => void`
 - **Optional**
 
-Runs after the upload API returns a successful response. `data` is the parsed JSON response (for a chunked upload, the final chunk's response), typed as `useCourier`'s response type:
+Runs after the upload API returns a successful response. `data` is the parsed JSON response (for a chunked upload, the final chunk's response), typed as `useUpload`'s response type:
 
 ```tsx
-const { addFile } = useCourier<{ url: string }>({
+const { addFile } = useUpload<{ url: string }>({
   url: "/api/uploads",
   onUploadSuccess: ({ item, data }) => {
     console.log(`${item.file.name} is at ${data.url}`);
@@ -155,7 +155,7 @@ Runs when a tracked file is removed. Removing an in-progress file also aborts it
 Enables chunked uploads for files larger than `threshold`.
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -179,7 +179,7 @@ const { addFile } = useCourier({
 
 - **Type:** `UploadItem[]` (in Vue, a ref of `UploadItem[]`)
 
-The current files tracked by `useCourier`. Each item includes:
+The current files tracked by `useUpload`. Each item includes:
 
 | Property         | Type                                                         | Description                             |
 | ---------------- | ------------------------------------------------------------ | --------------------------------------- |
@@ -188,7 +188,7 @@ The current files tracked by `useCourier`. Each item includes:
 | `status`         | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | Current upload state.                   |
 | `uploadProgress` | `number`                                                     | Upload progress from `0` to `100`.      |
 
-`processing` means all bytes have been sent and `useCourier` is waiting for the server response.
+`processing` means all bytes have been sent and `useUpload` is waiting for the server response.
 
 ### `addFile(file)`
 
@@ -259,9 +259,9 @@ The package exports these error classes:
 ::: code-group
 
 ```tsx [React]
-import { useCourier, XhrResponseError } from "use-courier";
+import { useUpload, XhrResponseError } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   onUploadError: ({ error }) => {
     if (error instanceof XhrResponseError && error.status === 401) {
@@ -274,9 +274,9 @@ const { addFile } = useCourier({
 ```
 
 ```ts [Vue]
-import { useCourier, XhrResponseError } from "use-courier/vue";
+import { useUpload, XhrResponseError } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   onUploadError: ({ error }) => {
     if (error instanceof XhrResponseError && error.status === 401) {

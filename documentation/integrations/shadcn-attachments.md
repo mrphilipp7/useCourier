@@ -1,18 +1,18 @@
 # Shadcn Attachments
 
-`useCourier` is headless, so it can provide upload behavior for a Shadcn attachment interface without taking a dependency on Shadcn or dictating how attachments look. It works with [Shadcn](https://ui.shadcn.com/docs/components/base/attachment) in React and with [shadcn-vue](https://www.shadcn-vue.com/docs/components/attachment) in Vue, whose `Attachment` components share the same parts and the same `state` values as `item.status`.
+`useUpload` is headless, so it can provide upload behavior for a Shadcn attachment interface without taking a dependency on Shadcn or dictating how attachments look. It works with [Shadcn](https://ui.shadcn.com/docs/components/base/attachment) in React and with [shadcn-vue](https://www.shadcn-vue.com/docs/components/attachment) in Vue, whose `Attachment` components share the same parts and the same `state` values as `item.status`.
 
 This integration separates responsibilities:
 
-- `useCourier` manages uploads, progress, status, retries, and cancellation.
+- `useUpload` manages uploads, progress, status, retries, and cancellation.
 - Your attachment component manages previews, layout, buttons, and styling.
 
 ## Connect the upload state
 
-The core wiring uses the values returned by `useCourier`:
+The core wiring uses the values returned by `useUpload`:
 
 ```tsx
-const { files, addFile, retryUpload, removeFile } = useCourier({
+const { files, addFile, retryUpload, removeFile } = useUpload({
   url: "/api/uploads",
 });
 ```
@@ -29,7 +29,7 @@ function handleFilesSelected(selectedFiles: File[]) {
 
 Render each attachment from the corresponding `UploadItem`:
 
-| Attachment UI           | `useCourier` value     |
+| Attachment UI           | `useUpload` value      |
 | ----------------------- | ---------------------- |
 | File name and preview   | `item.file`            |
 | Progress indicator      | `item.uploadProgress`  |
@@ -62,7 +62,7 @@ For an error state, show a retry action using the file's tracked ID. For an acti
 
 ## Complete example
 
-The following component connects `useCourier` to Shadcn's attachment components (shadcn-vue's, in the Vue tab). The attachment components and `formatFileSize` helper belong to the consuming application.
+The following component connects `useUpload` to Shadcn's attachment components (shadcn-vue's, in the Vue tab). The attachment components and `formatFileSize` helper belong to the consuming application.
 
 ::: code-group
 
@@ -80,12 +80,12 @@ import {
 } from "@/components/ui/attachment";
 import { Spinner } from "@/components/ui/spinner";
 import { FileIcon, RefreshCwIcon, XIcon } from "lucide-react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 import { formatFileSize } from "@/lib/utils";
 
 export function FileUpload() {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const { addFile, files, removeFile, retryUpload } = useCourier({
+  const { addFile, files, removeFile, retryUpload } = useUpload({
     url: "http://localhost:3000/upload",
     fileChunking: {
       route: "http://localhost:3000/upload/chunk",
@@ -178,11 +178,11 @@ import {
 } from "@/components/ui/attachment";
 import { Spinner } from "@/components/ui/spinner";
 import { FileIcon, RefreshCwIcon, XIcon } from "@lucide/vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 import { formatFileSize } from "@/lib/utils";
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const { addFile, files, removeFile, retryUpload } = useCourier({
+const { addFile, files, removeFile, retryUpload } = useUpload({
   url: "http://localhost:3000/upload",
   fileChunking: {
     route: "http://localhost:3000/upload/chunk",

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Toaster } from "./components/ui/sonner";
 import { DemoFileList, useDemoXHR } from "./demo-shared";
-import { useCourier } from "../../../package/use-courier/index.js";
+import { useUpload } from "../../../package/headless-upload/index.js";
 
 /**
  * Same simulated upload as UploadDemo, with every lifecycle callback wired
@@ -23,7 +23,7 @@ export function LifecycleDemo() {
 
   useDemoXHR(() => simulateFailureRef.current);
 
-  const { files, addFile, retryUpload, removeFile } = useCourier<{
+  const { files, addFile, retryUpload, removeFile } = useUpload<{
     url: string;
   }>({
     url: "/demo/uploads",
@@ -68,7 +68,7 @@ export function LifecycleDemo() {
   }
 
   return (
-    <div className="courier-demo not-prose rounded-xl border bg-card p-4">
+    <div className="upload-demo not-prose rounded-xl border bg-card p-4">
       <p className="mb-3 text-sm text-muted-foreground">
         The code above, running for real against a simulated upload (no files
         leave your browser). Each lifecycle callback shows a{" "}

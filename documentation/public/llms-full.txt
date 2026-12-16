@@ -1,8 +1,8 @@
-# useCourier
+# headless-upload
 
 > A headless React hook and Vue 3 composable for tracked file uploads: XHR progress, retries, cancellation, and optional chunked uploads for large files.
 
-This file concatenates every page of the useCourier documentation for tools that read one file instead of following links. See https://mrphilipp7.github.io/useCourier/llms.txt for the same content as a linked index.
+This file concatenates every page of the headless-upload documentation for tools that read one file instead of following links. See https://mrphilipp7.github.io/headless-upload/llms.txt for the same content as a linked index.
 
 ---
 
@@ -12,13 +12,13 @@ This file concatenates every page of the useCourier documentation for tools that
 
 A React hook and Vue composable for tracking and managing file uploads.
 
-## What is useCourier?
+## What is headless-upload?
 
-`useCourier` is a React hook, and a Vue 3 composable, for uploading files while tracking their progress, status, errors, and completion lifecycle.
+`headless-upload` provides `useUpload`, a React hook and a Vue 3 composable for uploading files while tracking their progress, status, errors, and completion lifecycle.
 
 ## Features
 
-`useCourier` provides utilities for:
+`useUpload` provides utilities for:
 
 - Track upload progress for each file
 - Retry failed uploads
@@ -33,19 +33,19 @@ Choose your preferred package manager:
 ::: code-group
 
 ```bash [npm]
-npm install use-courier
+npm install headless-upload
 ```
 
 ```bash [yarn]
-yarn add use-courier
+yarn add headless-upload
 ```
 
 ```bash [pnpm]
-pnpm add use-courier
+pnpm add headless-upload
 ```
 
 ```bash [bun]
-bun add use-courier
+bun add headless-upload
 ```
 
 :::
@@ -57,10 +57,10 @@ It works with React 18 or 19, or Vue 3.3 and later. Install only the framework y
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 export function UploadForm() {
-  const { files, addFile } = useCourier({
+  const { files, addFile } = useUpload({
     url: "/api/uploads",
   });
 
@@ -84,9 +84,9 @@ export function UploadForm() {
 
 ```vue [Vue]
 <script setup lang="ts">
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
 });
 
@@ -123,11 +123,11 @@ Send a token with every request using `headers`. Passing a function means it's c
 ::: code-group
 
 ```tsx [React]
-import { useCourier, XhrResponseError } from "use-courier";
+import { useUpload, XhrResponseError } from "headless-upload";
 import { getAccessToken } from "./auth"; // your auth library's token getter
 
 export function AuthenticatedUpload() {
-  const { files, addFile } = useCourier({
+  const { files, addFile } = useUpload({
     url: "https://api.example.com/uploads",
     headers: async () => ({
       Authorization: `Bearer ${await getAccessToken()}`,
@@ -160,10 +160,10 @@ export function AuthenticatedUpload() {
 
 ```vue [Vue]
 <script setup lang="ts">
-import { useCourier, XhrResponseError } from "use-courier/vue";
+import { useUpload, XhrResponseError } from "headless-upload/vue";
 import { getAccessToken } from "./auth"; // your auth library's token getter
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "https://api.example.com/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -201,14 +201,14 @@ Throw from `beforeUpload` to reject a file before any request is made. The rejec
 
 ```tsx [React]
 import { useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "application/pdf"];
 
 export function ValidatedUpload() {
   const [message, setMessage] = useState("");
-  const { files, addFile } = useCourier({
+  const { files, addFile } = useUpload({
     url: "/api/uploads",
     beforeUpload: ({ item }) => {
       if (!ALLOWED_TYPES.includes(item.file.type)) {
@@ -249,13 +249,13 @@ export function ValidatedUpload() {
 ```vue [Vue]
 <script setup lang="ts">
 import { ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "application/pdf"];
 
 const message = ref("");
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
   beforeUpload: ({ item }) => {
     if (!ALLOWED_TYPES.includes(item.file.type)) {
@@ -301,11 +301,11 @@ Call `addFile` for each dropped file. `preventDefault` in `onDragOver` is what t
 
 ```tsx [React]
 import { useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 export function DropZone() {
   const [isDragging, setIsDragging] = useState(false);
-  const { files, addFile } = useCourier({ url: "/api/uploads" });
+  const { files, addFile } = useUpload({ url: "/api/uploads" });
 
   function handleDrop(event: React.DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -344,10 +344,10 @@ export function DropZone() {
 ```vue [Vue]
 <script setup lang="ts">
 import { ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
 const isDragging = ref(false);
-const { files, addFile } = useCourier({ url: "/api/uploads" });
+const { files, addFile } = useUpload({ url: "/api/uploads" });
 
 function handleDrop(event: DragEvent) {
   isDragging.value = false;
@@ -385,7 +385,7 @@ Show a thumbnail as soon as a file is added, before it finishes uploading. `URL.
 
 ```tsx [React]
 import { useEffect, useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 function ImagePreview({ file }: { file: File }) {
   const [src, setSrc] = useState<string>();
@@ -409,7 +409,7 @@ function ImagePreview({ file }: { file: File }) {
 }
 
 export function ImageUpload() {
-  const { files, addFile } = useCourier({ url: "/api/uploads" });
+  const { files, addFile } = useUpload({ url: "/api/uploads" });
 
   return (
     <>
@@ -439,9 +439,9 @@ export function ImageUpload() {
 ```vue [Vue]
 <script setup lang="ts">
 import { onBeforeUnmount, shallowRef, watch } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({ url: "/api/uploads" });
+const { files, addFile } = useUpload({ url: "/api/uploads" });
 
 // One preview URL per image file, created when it's added and revoked
 // when it's removed, so the browser can free the memory.
@@ -496,7 +496,7 @@ Call `retryUpload` from `onUploadError`, waiting longer after each failure: 1 se
 
 ```tsx [React]
 import { useEffect, useRef } from "react";
-import { useCourier, XhrRequestError, XhrResponseError } from "use-courier";
+import { useUpload, XhrRequestError, XhrResponseError } from "headless-upload";
 
 const MAX_RETRIES = 3;
 
@@ -510,7 +510,7 @@ export function AutoRetryUpload() {
     return () => pending.forEach(clearTimeout);
   }, []);
 
-  const courier = useCourier({
+  const uploader = useUpload({
     url: "/api/uploads",
     onUploadError: ({ item, error }) => {
       const retryable =
@@ -523,7 +523,7 @@ export function AutoRetryUpload() {
       const timer = setTimeout(
         () => {
           timers.current.delete(timer);
-          void courier.retryUpload(item.id);
+          void uploader.retryUpload(item.id);
         },
         1000 * 2 ** attempt,
       );
@@ -539,10 +539,10 @@ export function AutoRetryUpload() {
         type="file"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) courier.addFile(file);
+          if (file) uploader.addFile(file);
         }}
       />
-      {courier.files.map((item) => (
+      {uploader.files.map((item) => (
         <p key={item.id}>
           {item.file.name}: {item.status}
         </p>
@@ -555,7 +555,7 @@ export function AutoRetryUpload() {
 ```vue [Vue]
 <script setup lang="ts">
 import { onBeforeUnmount } from "vue";
-import { useCourier, XhrRequestError, XhrResponseError } from "use-courier/vue";
+import { useUpload, XhrRequestError, XhrResponseError } from "headless-upload/vue";
 
 const MAX_RETRIES = 3;
 const attempts = new Map<string, number>();
@@ -564,7 +564,7 @@ const timers = new Set<ReturnType<typeof setTimeout>>();
 // Don't start a retry after the component is gone.
 onBeforeUnmount(() => timers.forEach(clearTimeout));
 
-const courier = useCourier({
+const uploader = useUpload({
   url: "/api/uploads",
   onUploadError: ({ item, error }) => {
     const retryable =
@@ -577,7 +577,7 @@ const courier = useCourier({
     const timer = setTimeout(
       () => {
         timers.delete(timer);
-        void courier.retryUpload(item.id);
+        void uploader.retryUpload(item.id);
       },
       1000 * 2 ** attempt,
     );
@@ -586,7 +586,7 @@ const courier = useCourier({
   onUploadSuccess: ({ item }) => attempts.delete(item.id),
   onRemoveFile: ({ item }) => attempts.delete(item.id),
 });
-const { files, addFile } = courier;
+const { files, addFile } = uploader;
 
 function handleFileChange(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
@@ -614,13 +614,13 @@ Use `overall` to keep a form's submit button disabled until every file is done, 
 
 ```tsx [React]
 import { useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 type UploadResponse = { url: string };
 
 export function UploadForm() {
   const [urls, setUrls] = useState(() => new Map<string, string>());
-  const { files, addFile, overall } = useCourier<UploadResponse>({
+  const { files, addFile, overall } = useUpload<UploadResponse>({
     url: "/api/uploads",
     onUploadSuccess: ({ item, data }) => {
       setUrls((prev) => new Map(prev).set(item.id, data.url));
@@ -662,12 +662,12 @@ export function UploadForm() {
 ```vue [Vue]
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
 type UploadResponse = { url: string };
 
 const urls = ref(new Map<string, string>());
-const { files, addFile, overall } = useCourier<UploadResponse>({
+const { files, addFile, overall } = useUpload<UploadResponse>({
   url: "/api/uploads",
   onUploadSuccess: ({ item, data }) => {
     urls.value.set(item.id, data.url);
@@ -721,10 +721,10 @@ Closing or reloading the page cancels every upload in progress. Ask the browser 
 
 ```tsx [React]
 import { useEffect } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 export function UploadWithLeaveWarning() {
-  const { files, addFile } = useCourier({ url: "/api/uploads" });
+  const { files, addFile } = useUpload({ url: "/api/uploads" });
   const isUploading = files.some(
     (item) => item.status === "uploading" || item.status === "processing",
   );
@@ -762,9 +762,9 @@ export function UploadWithLeaveWarning() {
 ```vue [Vue]
 <script setup lang="ts">
 import { computed, watchEffect } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({ url: "/api/uploads" });
+const { files, addFile } = useUpload({ url: "/api/uploads" });
 const isUploading = computed(() =>
   files.value.some(
     (item) => item.status === "uploading" || item.status === "processing",
@@ -808,15 +808,15 @@ This checks the files directly rather than `overall.status`, because `overall.st
 
 # Vue
 
-`use-courier` includes a Vue 3 composable with the same API and behavior as the React hook: progress, retries, cancellation, chunked uploads, request options, and every lifecycle callback. Import it from `use-courier/vue`. It needs Vue 3.3 or later, and React isn't required.
+`headless-upload` includes a Vue 3 composable with the same API and behavior as the React hook: progress, retries, cancellation, chunked uploads, request options, and every lifecycle callback. Import it from `headless-upload/vue`. It needs Vue 3.3 or later, and React isn't required.
 
 ## Basic usage
 
 ```vue
 <script setup lang="ts">
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
 });
 
@@ -838,7 +838,7 @@ function handleFileChange(event: Event) {
 
 Options, callbacks, `addFile`, `retryUpload`, `removeFile`, and the error classes are identical, so the examples on every other page apply to Vue too; they're written for React. Only these differ:
 
-|  | React (`use-courier`) | Vue (`use-courier/vue`) |
+|  | React (`headless-upload`) | Vue (`headless-upload/vue`) |
 | --- | --- | --- |
 | `files` | An array | A ref: `files.value` in `<script>`, just `files` in the template |
 | `overall` | An object | A computed ref |
@@ -851,12 +851,12 @@ When options depend on reactive state, pass a getter. It's called each time the 
 
 ```ts
 import { ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 import { getAccessToken } from "./auth";
 
 const folderId = ref("inbox");
 
-const { files, addFile } = useCourier(() => ({
+const { files, addFile } = useUpload(() => ({
   url: "/api/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -869,14 +869,14 @@ The whole options object is what can be reactive, not each field. Options like `
 
 ## Outside components
 
-`useCourier` works anywhere, including a Pinia store or a plain module. Uploads are cancelled automatically only when it's called inside a component's `setup` (or any `effectScope`), at the moment that scope ends. Anywhere else, uploads keep running until they finish or you call `removeFile`.
+`useUpload` works anywhere, including a Pinia store or a plain module. Uploads are cancelled automatically only when it's called inside a component's `setup` (or any `effectScope`), at the moment that scope ends. Anywhere else, uploads keep running until they finish or you call `removeFile`.
 
 ## TypeScript
 
 Pass your upload API's response type the same way as in React, and `data` in `onUploadSuccess` and the result of `addFile` are typed with it:
 
 ```ts
-const { files, addFile } = useCourier<{ url: string }>({
+const { files, addFile } = useUpload<{ url: string }>({
   url: "/api/uploads",
   onUploadSuccess: ({ item, data }) => {
     console.log(`${item.file.name} is at ${data.url}`);
@@ -884,7 +884,80 @@ const { files, addFile } = useCourier<{ url: string }>({
 });
 ```
 
-`use-courier/vue` also exports `CourierOptions` (the options type) and `UseCourierReturn` (what the composable returns).
+`headless-upload/vue` also exports `UploadOptions` (the options type) and `UseUploadReturn` (what the composable returns).
+
+---
+
+# Source: /migrating-from-use-courier
+
+# Migrating from use-courier
+
+`headless-upload` is the new name of `use-courier`. Version 2.0.0 is the first release under the new name. It behaves exactly like `use-courier` 1.0.0, so migrating only means installing the new package and renaming what you import. Your backend doesn't need any changes.
+
+## 1. Swap the package
+
+::: code-group
+
+```bash [npm]
+npm uninstall use-courier
+npm install headless-upload
+```
+
+```bash [yarn]
+yarn remove use-courier
+yarn add headless-upload
+```
+
+```bash [pnpm]
+pnpm remove use-courier
+pnpm add headless-upload
+```
+
+```bash [bun]
+bun remove use-courier
+bun add headless-upload
+```
+
+:::
+
+## 2. Rename the imports
+
+| `use-courier`                       | `headless-upload`            |
+| ----------------------------------- | ---------------------------- |
+| `"use-courier"`                     | `"headless-upload"`          |
+| `"use-courier/react"`               | `"headless-upload/react"`    |
+| `"use-courier/vue"`                 | `"headless-upload/vue"`      |
+| `useCourier`                        | `useUpload`                  |
+| `CourierOptions`, `UseCourierProps` | `UploadOptions`              |
+| `UseCourierReturn` (Vue only)       | `UseUploadReturn` (Vue only) |
+
+`UseCourierProps` was a deprecated name for `CourierOptions`, and it has no separate replacement.
+
+::: code-group
+
+```ts [React]
+import { useCourier } from "use-courier"; // [!code --]
+import { useUpload } from "headless-upload"; // [!code ++]
+
+const { files, addFile } = useCourier({ url: "/api/uploads" }); // [!code --]
+const { files, addFile } = useUpload({ url: "/api/uploads" }); // [!code ++]
+```
+
+```ts [Vue]
+import { useCourier } from "use-courier/vue"; // [!code --]
+import { useUpload } from "headless-upload/vue"; // [!code ++]
+
+const { files, addFile } = useCourier({ url: "/api/uploads" }); // [!code --]
+const { files, addFile } = useUpload({ url: "/api/uploads" }); // [!code ++]
+```
+
+:::
+
+Everything else keeps its name: every option and callback, the returned `files`, `overall`, `addFile`, `retryUpload` and `removeFile`, the error classes, and the other exported types.
+
+## If you stay on use-courier
+
+Versions of `use-courier` that are already published stay on npm and keep working. New features and fixes are released only as `headless-upload`.
 
 ---
 
@@ -892,34 +965,34 @@ const { files, addFile } = useCourier<{ url: string }>({
 
 # API Reference
 
-## `useCourier`
+## `useUpload`
 
 Creates an upload manager for files selected in a component. Import it for your framework:
 
 ```ts
-import { useCourier } from "use-courier"; // React (same as "use-courier/react")
-import { useCourier } from "use-courier/vue"; // Vue 3.3+
+import { useUpload } from "headless-upload"; // React (same as "headless-upload/react")
+import { useUpload } from "headless-upload/vue"; // Vue 3.3+
 ```
 
 Both take the same options and return the same functions. In Vue, `files` and `overall` are refs, and the options can be a ref or a getter; see Vue. Most examples below are just options, which look the same in both; where the code differs, it's shown in React and Vue tabs.
 
 ```tsx
-const { files, addFile, retryUpload, removeFile } = useCourier({
+const { files, addFile, retryUpload, removeFile } = useUpload({
   url: "/api/uploads",
 });
 ```
 
-`useCourier` accepts a generic response type for the data returned by your upload API:
+`useUpload` accepts a generic response type for the data returned by your upload API:
 
 ```tsx
-const { addFile } = useCourier<UploadResponse>({
+const { addFile } = useUpload<UploadResponse>({
   url: "/api/uploads",
 });
 ```
 
 ### Options
 
-The options object's type is `CourierOptions`, exported from both `use-courier` and `use-courier/vue`. Its old name, `UseCourierProps`, still works.
+The options object's type is `UploadOptions`, exported from both `headless-upload` and `headless-upload/vue`.
 
 Every callback receives `{ item }` (plus `data` for `onUploadSuccess` and `error` for `onUploadError`), where `item` is the file's current state. See How callbacks behave for what `item` contains in each callback and what happens if a callback throws.
 
@@ -945,7 +1018,7 @@ The HTTP method for every upload request, including chunk requests.
 Headers sent with every upload request, such as an `Authorization` token. Pass a function to compute them per file. It's called once per request, including every chunk and every retry, so it can return a fresh token each time, and it can be `async`:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -977,7 +1050,7 @@ The form field the file, or each chunk, is sent under.
 Extra form fields sent with every upload request, ahead of the file so streaming parsers like Multer can read them before the file arrives:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   formFields: ({ item }) => ({
     folderId: currentFolder.id,
@@ -1000,10 +1073,10 @@ Runs before every upload attempt, including each `retryUpload`. Throw an error t
 - **Type:** `(context: { item: UploadItem; data: TUploadResponse }) => void`
 - **Optional**
 
-Runs after the upload API returns a successful response. `data` is the parsed JSON response (for a chunked upload, the final chunk's response), typed as `useCourier`'s response type:
+Runs after the upload API returns a successful response. `data` is the parsed JSON response (for a chunked upload, the final chunk's response), typed as `useUpload`'s response type:
 
 ```tsx
-const { addFile } = useCourier<{ url: string }>({
+const { addFile } = useUpload<{ url: string }>({
   url: "/api/uploads",
   onUploadSuccess: ({ item, data }) => {
     console.log(`${item.file.name} is at ${data.url}`);
@@ -1047,7 +1120,7 @@ Runs when a tracked file is removed. Removing an in-progress file also aborts it
 Enables chunked uploads for files larger than `threshold`.
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -1071,7 +1144,7 @@ const { addFile } = useCourier({
 
 - **Type:** `UploadItem[]` (in Vue, a ref of `UploadItem[]`)
 
-The current files tracked by `useCourier`. Each item includes:
+The current files tracked by `useUpload`. Each item includes:
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -1080,7 +1153,7 @@ The current files tracked by `useCourier`. Each item includes:
 | `status` | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | Current upload state. |
 | `uploadProgress` | `number` | Upload progress from `0` to `100`. |
 
-`processing` means all bytes have been sent and `useCourier` is waiting for the server response.
+`processing` means all bytes have been sent and `useUpload` is waiting for the server response.
 
 ### `addFile(file)`
 
@@ -1151,9 +1224,9 @@ The package exports these error classes:
 ::: code-group
 
 ```tsx [React]
-import { useCourier, XhrResponseError } from "use-courier";
+import { useUpload, XhrResponseError } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   onUploadError: ({ error }) => {
     if (error instanceof XhrResponseError && error.status === 401) {
@@ -1166,9 +1239,9 @@ const { addFile } = useCourier({
 ```
 
 ```ts [Vue]
-import { useCourier, XhrResponseError } from "use-courier/vue";
+import { useUpload, XhrResponseError } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   onUploadError: ({ error }) => {
     if (error instanceof XhrResponseError && error.status === 401) {
@@ -1192,16 +1265,16 @@ This page documents exactly what `status` transitions happen, and in what order,
 
 ## See it in action
 
-This is the basic usage example with every lifecycle callback added. Each callback shows a toast (using [Sonner](https://ui.shadcn.com/docs/components/radix/sonner) in React, or [vue-sonner](https://vue-sonner.vercel.app/) in Vue) saying when it ran. `onUploadSuccess` also receives `data`, your server's parsed response, typed here as `{ url: string }` by the generic on `useCourier`:
+This is the basic usage example with every lifecycle callback added. Each callback shows a toast (using [Sonner](https://ui.shadcn.com/docs/components/radix/sonner) in React, or [vue-sonner](https://vue-sonner.vercel.app/) in Vue) saying when it ran. `onUploadSuccess` also receives `data`, your server's parsed response, typed here as `{ url: string }` by the generic on `useUpload`:
 
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 import { toast } from "sonner";
 
 export function UploadForm() {
-  const { files, addFile, retryUpload, removeFile } = useCourier<{
+  const { files, addFile, retryUpload, removeFile } = useUpload<{
     url: string;
   }>({
     url: "/api/uploads",
@@ -1258,9 +1331,9 @@ export function UploadForm() {
 ```vue [Vue]
 <script setup lang="ts">
 import { toast } from "vue-sonner";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile, retryUpload, removeFile } = useCourier<{
+const { files, addFile, retryUpload, removeFile } = useUpload<{
   url: string;
 }>({
   url: "/api/uploads",
@@ -1319,7 +1392,7 @@ On a successful upload the callbacks fire as `beforeUpload`, then `onUploadSucce
 | From | To | Trigger |
 | --- | --- | --- |
 | _(none)_ | `uploading` | `addFile` adds the file to `files` and starts the request |
-| `uploading` | `processing` | All bytes have been sent (`uploadProgress` reaches 100) and `useCourier` is waiting on the server's response |
+| `uploading` | `processing` | All bytes have been sent (`uploadProgress` reaches 100) and `useUpload` is waiting on the server's response |
 | `uploading` / `processing` | `done` | The server responds with a `2xx` status |
 | `uploading` / `processing` | `error` | A network error, a non-`2xx` response, a `beforeUpload`/`onUploadRetry` rejection, or a cancellation |
 | `error` | `uploading` | `retryUpload(id)` is called |
@@ -1329,7 +1402,7 @@ On a successful upload the callbacks fire as `beforeUpload`, then `onUploadSucce
 ## How callbacks behave
 
 - **`item` is the file as it is when the callback runs**, matching its entry in `files` at that moment. `onUploadSuccess` also receives `data`, the server's parsed response. In `beforeUpload` it's `uploading` at 0%; in `onUploadSuccess` it's `done` at 100%; in `onUploadError` it's `error`, with `uploadProgress` frozen where the upload stopped. For a file `removeFile` cancelled, it's the file's last known state marked `error`, since the file is no longer in `files`.
-- **The latest version of each callback is the one that runs.** An upload can outlast the render it started in, so `useCourier` always calls the latest callbacks and uses the latest `url` and `fileChunking`: in React, from the most recent render; in Vue, from the current value of your options ref or getter. Callbacks can read current props and state without stale values.
+- **The latest version of each callback is the one that runs.** An upload can outlast the render it started in, so `useUpload` always calls the latest callbacks and uses the latest `url` and `fileChunking`: in React, from the most recent render; in Vue, from the current value of your options ref or getter. Callbacks can read current props and state without stale values.
 - **A callback that throws can't break an upload.** If `onUploadSuccess`, `onUploadError`, `onUploadFinish`, or `onRemoveFile` throws, the error is reported with the browser's [`reportError`](https://developer.mozilla.org/en-US/docs/Web/API/Window/reportError) (falling back to `console.error`), which logs it and reaches error-tracking tools. The file's `status` and the result `addFile`/`retryUpload` resolve with are unaffected. `beforeUpload` and `onUploadRetry` are different: throwing from them is how you reject a file.
 
 Before 0.6.0, `item` was the file as it was when the upload started (so `onUploadSuccess` saw `status: "idle"`), callbacks came from the render where the upload started, and a throwing `onUploadSuccess` marked a successful upload as `error`.
@@ -1372,7 +1445,7 @@ This only covers retrying within the same page session. If the user reloads the 
 
 # Large File Uploads
 
-Chunking is the advanced upload path for files that should not be sent in one request. When enabled, `useCourier` splits a large file into smaller pieces and sends those pieces sequentially to your chunk endpoint.
+Chunking is the advanced upload path for files that should not be sent in one request. When enabled, `useUpload` splits a large file into smaller pieces and sends those pieces sequentially to your chunk endpoint.
 
 ## When chunking starts
 
@@ -1381,9 +1454,9 @@ Chunking is enabled with the `fileChunking` option. A file is chunked only when 
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -1395,9 +1468,9 @@ const { addFile } = useCourier({
 ```
 
 ```ts [Vue]
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -1425,7 +1498,7 @@ All sizes are measured in bytes. For example, `10 * 1024 * 1024` represents 10 M
 
 ## How a chunked upload works
 
-For a file with a size of 12 MiB and a `chunkSize` of 5 MiB, `useCourier` sends three requests:
+For a file with a size of 12 MiB and a `chunkSize` of 5 MiB, `useUpload` sends three requests:
 
 1. Chunk `0`: bytes `0` through `5 MiB`
 2. Chunk `1`: bytes `5 MiB` through `10 MiB`
@@ -1446,7 +1519,7 @@ The final chunk response becomes the `data` value returned by `addFile` or `retr
 
 Progress is reported as the total number of bytes sent across all chunks, not just the current chunk. This means the `uploadProgress` value continues smoothly from one chunk to the next.
 
-If a chunk fails, `useCourier` retries that chunk up to `maxChunkRetries` additional times before marking the upload as failed. Cancellation is not retried. Calling `removeFile` aborts the active request and removes the file from the tracked list.
+If a chunk fails, `useUpload` retries that chunk up to `maxChunkRetries` additional times before marking the upload as failed. Cancellation is not retried. Calling `removeFile` aborts the active request and removes the file from the tracked list.
 
 Calling `retryUpload` after a chunked upload fails resumes from the chunk that failed — the same `uploadId`, picking up at that `chunkIndex` — rather than starting over. If `chunkSize` or `route` changed since the failure, it starts over under a new `uploadId` instead, since chunks of a different size would corrupt the file. See Upload Lifecycle for the full explanation, including the other case (a page reload mid-upload) that still starts over from scratch.
 
@@ -1474,14 +1547,14 @@ Choose a `threshold` and `chunkSize` that fit your server's request limits and s
 
 # Backend Integration
 
-`useCourier` sends files using `multipart/form-data`. Your backend must expose an endpoint that accepts the uploaded file and returns a JSON response.
+`useUpload` sends files using `multipart/form-data`. Your backend must expose an endpoint that accepts the uploaded file and returns a JSON response.
 
 ## Standard uploads
 
 Configure the regular upload endpoint with `url`:
 
 ```tsx
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
 });
 ```
@@ -1503,7 +1576,7 @@ Your endpoint should:
 
 ## Response handling
 
-`useCourier` parses the response body as JSON. A successful response is returned through `addFile` or `retryUpload`:
+`useUpload` parses the response body as JSON. A successful response is returned through `addFile` or `retryUpload`:
 
 ```ts
 {
@@ -1528,7 +1601,7 @@ Use a `4xx` status for client errors, such as invalid files, and a `5xx` status 
 Send a token with `headers`, or cookies with `withCredentials`. Both apply to every request, including each chunk:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "https://api.example.com/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -1549,7 +1622,7 @@ A rejected token comes back as an `XhrResponseError` whose `status` is `401` or 
 For large files, configure a separate chunk endpoint:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/uploads",
   fileChunking: {
     route: "/api/uploads/chunks",
@@ -1568,7 +1641,7 @@ Files larger than `threshold` are sent to `route` in sequential requests. Each r
 | `chunkIndex` | The zero-based index of the current chunk. |
 | `totalChunks` | The total number of chunks for the file. |
 
-The final chunk response becomes the upload result returned by `useCourier`, so it must be valid JSON. Responses to earlier chunks are never read: any `2xx` status, including an empty `204`, counts as the chunk being received.
+The final chunk response becomes the upload result returned by `useUpload`, so it must be valid JSON. Responses to earlier chunks are never read: any `2xx` status, including an empty `204`, counts as the chunk being received.
 
 Before 0.4.0, every chunk response had to be valid JSON, and a non-JSON response left the upload stuck in `processing`.
 
@@ -1603,7 +1676,7 @@ The framework-specific guides show how to implement this contract with Express, 
 
 # Express
 
-This example uses Express and Multer to handle the `multipart/form-data` requests sent by `useCourier`.
+This example uses Express and Multer to handle the `multipart/form-data` requests sent by `useUpload`.
 
 ## Install dependencies
 
@@ -1623,17 +1696,17 @@ Start with a standard upload endpoint. It accepts one or more files under the `f
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
 ```ts [Vue]
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
@@ -1709,7 +1782,7 @@ Run the server with:
 npx tsx server.ts
 ```
 
-The standard route returns the response shape expected by `useCourier`:
+The standard route returns the response shape expected by `useUpload`:
 
 ```json
 {
@@ -1725,7 +1798,7 @@ The standard route returns the response shape expected by `useCourier`:
 Once the basic upload works, add chunking for large files. Configure a separate route in the client:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
   fileChunking: {
     route: "/upload/chunk",
@@ -1823,21 +1896,21 @@ This route expects the existing `app`, `upload`, and Express server from the bas
 
 # Next.js
 
-This example uses a Next.js App Router Route Handler to receive the `multipart/form-data` requests sent by `useCourier`. It covers a basic upload first, then adds chunking as a separate advanced route.
+This example uses a Next.js App Router Route Handler to receive the `multipart/form-data` requests sent by `useUpload`. It covers a basic upload first, then adds chunking as a separate advanced route.
 
 ## Client setup
 
-Point `useCourier` at the Route Handler:
+Point `useUpload` at the Route Handler:
 
 ```tsx
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/upload",
 });
 ```
 
-`useCourier` sends each file in the `file` field of a `multipart/form-data` request.
+`useUpload` sends each file in the `file` field of a `multipart/form-data` request.
 
 ## Route Handler
 
@@ -1901,7 +1974,7 @@ export async function POST(request: Request) {
 }
 ```
 
-The route returns the metadata shape expected by `useCourier`:
+The route returns the metadata shape expected by `useUpload`:
 
 ```json
 {
@@ -1936,7 +2009,7 @@ For deployments such as Vercel, replace the filesystem calls with durable object
 Once the basic upload works, configure a separate route for files larger than your chosen threshold:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/upload",
   fileChunking: {
     route: "/api/upload/chunk",
@@ -2079,17 +2152,17 @@ This example uses local filesystem storage and the Node.js runtime. For Vercel o
 
 # Nuxt
 
-This example uses Nuxt server routes to receive the `multipart/form-data` requests sent by `useCourier`, with the Vue composable on the client. It covers a basic upload first, then adds chunking as a separate advanced route.
+This example uses Nuxt server routes to receive the `multipart/form-data` requests sent by `useUpload`, with the Vue composable on the client. It covers a basic upload first, then adds chunking as a separate advanced route.
 
 ## Client setup
 
-Point `useCourier` at the server route from any component:
+Point `useUpload` at the server route from any component:
 
 ```vue
 <script setup lang="ts">
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/upload",
 });
 
@@ -2107,7 +2180,7 @@ function handleFileChange(event: Event) {
 </template>
 ```
 
-`useCourier` sends each file in the `file` field of a `multipart/form-data` request.
+`useUpload` sends each file in the `file` field of a `multipart/form-data` request.
 
 ## Server route
 
@@ -2161,7 +2234,7 @@ export default defineEventHandler(async (event) => {
 });
 ```
 
-The route returns the metadata shape expected by `useCourier`:
+The route returns the metadata shape expected by `useUpload`:
 
 ```json
 {
@@ -2196,7 +2269,7 @@ Local filesystem storage is suitable for local development or a self-hosted Node
 Once the basic upload works, configure a separate route for files larger than your chosen threshold:
 
 ```ts
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/upload",
   fileChunking: {
     route: "/api/upload/chunk",
@@ -2328,21 +2401,21 @@ This example uses local filesystem storage. For a serverless deployment, replace
 
 # TanStack Start
 
-TanStack Start server routes can receive the `multipart/form-data` requests sent by `useCourier`. This page starts with a basic upload route, then adds chunking as a separate advanced route.
+TanStack Start server routes can receive the `multipart/form-data` requests sent by `useUpload`. This page starts with a basic upload route, then adds chunking as a separate advanced route.
 
 ## Client setup
 
-Point `useCourier` at the server route:
+Point `useUpload` at the server route:
 
 ```tsx
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
-`useCourier` sends each file using the `file` field in a `multipart/form-data` request.
+`useUpload` sends each file using the `file` field in a `multipart/form-data` request.
 
 ## Server route
 
@@ -2410,7 +2483,7 @@ export const Route = createFileRoute("/upload")({
 });
 ```
 
-The route returns the metadata shape expected by `useCourier`:
+The route returns the metadata shape expected by `useUpload`:
 
 ```json
 {
@@ -2445,7 +2518,7 @@ Add authentication, authorization, file-type validation, and upload limits befor
 Once the basic upload works, configure a separate route for files larger than your chosen threshold:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
   fileChunking: {
     route: "/upload/chunk",
@@ -2587,29 +2660,29 @@ This example implements the standard upload endpoint from the Backend Integratio
 
 ## Client setup
 
-Point `useCourier` at the Hono route:
+Point `useUpload` at the Hono route:
 
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
 ```ts [Vue]
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
 :::
 
-`useCourier` sends files as `multipart/form-data` with the field name `file`.
+`useUpload` sends files as `multipart/form-data` with the field name `file`.
 
 ## Hono route
 
@@ -2667,7 +2740,7 @@ This example logs file metadata instead of storing the files. In a production ap
 For files larger than a configured threshold, point `fileChunking.route` at a second Hono route:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
   fileChunking: {
     route: "/upload/chunk",
@@ -2786,19 +2859,19 @@ The client sends chunks sequentially, but the server still stores them by `uploa
 
 # Shadcn Attachments
 
-`useCourier` is headless, so it can provide upload behavior for a Shadcn attachment interface without taking a dependency on Shadcn or dictating how attachments look. It works with [Shadcn](https://ui.shadcn.com/docs/components/base/attachment) in React and with [shadcn-vue](https://www.shadcn-vue.com/docs/components/attachment) in Vue, whose `Attachment` components share the same parts and the same `state` values as `item.status`.
+`useUpload` is headless, so it can provide upload behavior for a Shadcn attachment interface without taking a dependency on Shadcn or dictating how attachments look. It works with [Shadcn](https://ui.shadcn.com/docs/components/base/attachment) in React and with [shadcn-vue](https://www.shadcn-vue.com/docs/components/attachment) in Vue, whose `Attachment` components share the same parts and the same `state` values as `item.status`.
 
 This integration separates responsibilities:
 
-- `useCourier` manages uploads, progress, status, retries, and cancellation.
+- `useUpload` manages uploads, progress, status, retries, and cancellation.
 - Your attachment component manages previews, layout, buttons, and styling.
 
 ## Connect the upload state
 
-The core wiring uses the values returned by `useCourier`:
+The core wiring uses the values returned by `useUpload`:
 
 ```tsx
-const { files, addFile, retryUpload, removeFile } = useCourier({
+const { files, addFile, retryUpload, removeFile } = useUpload({
   url: "/api/uploads",
 });
 ```
@@ -2815,7 +2888,7 @@ function handleFilesSelected(selectedFiles: File[]) {
 
 Render each attachment from the corresponding `UploadItem`:
 
-| Attachment UI | `useCourier` value |
+| Attachment UI | `useUpload` value |
 | --- | --- |
 | File name and preview | `item.file` |
 | Progress indicator | `item.uploadProgress` |
@@ -2848,7 +2921,7 @@ For an error state, show a retry action using the file's tracked ID. For an acti
 
 ## Complete example
 
-The following component connects `useCourier` to Shadcn's attachment components (shadcn-vue's, in the Vue tab). The attachment components and `formatFileSize` helper belong to the consuming application.
+The following component connects `useUpload` to Shadcn's attachment components (shadcn-vue's, in the Vue tab). The attachment components and `formatFileSize` helper belong to the consuming application.
 
 ::: code-group
 
@@ -2866,12 +2939,12 @@ import {
 } from "@/components/ui/attachment";
 import { Spinner } from "@/components/ui/spinner";
 import { FileIcon, RefreshCwIcon, XIcon } from "lucide-react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 import { formatFileSize } from "@/lib/utils";
 
 export function FileUpload() {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const { addFile, files, removeFile, retryUpload } = useCourier({
+  const { addFile, files, removeFile, retryUpload } = useUpload({
     url: "http://localhost:3000/upload",
     fileChunking: {
       route: "http://localhost:3000/upload/chunk",
@@ -2964,11 +3037,11 @@ import {
 } from "@/components/ui/attachment";
 import { Spinner } from "@/components/ui/spinner";
 import { FileIcon, RefreshCwIcon, XIcon } from "@lucide/vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 import { formatFileSize } from "@/lib/utils";
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const { addFile, files, removeFile, retryUpload } = useCourier({
+const { addFile, files, removeFile, retryUpload } = useUpload({
   url: "http://localhost:3000/upload",
   fileChunking: {
     route: "http://localhost:3000/upload/chunk",
@@ -3052,7 +3125,7 @@ This recipe does not require Shadcn at the package level. You can use the same m
 
 # About
 
-`use-courier` is maintained by Zach Philipp (https://mrphilipp7.github.io).
+`headless-upload` is maintained by Zach Philipp (https://mrphilipp7.github.io).
 
 For more projects and information, visit https://mrphilipp7.github.io.
 
@@ -3062,7 +3135,7 @@ For more projects and information, visit https://mrphilipp7.github.io.
 
 # License
 
-`use-courier` is released under the MIT License.
+`headless-upload` is released under the MIT License.
 
 Copyright (c) 2026 Zach Philipp
 

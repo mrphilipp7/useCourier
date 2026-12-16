@@ -1,20 +1,20 @@
 # TanStack Start
 
-TanStack Start server routes can receive the `multipart/form-data` requests sent by `useCourier`. This page starts with a basic upload route, then adds chunking as a separate advanced route.
+TanStack Start server routes can receive the `multipart/form-data` requests sent by `useUpload`. This page starts with a basic upload route, then adds chunking as a separate advanced route.
 
 ## Client setup
 
-Point `useCourier` at the server route:
+Point `useUpload` at the server route:
 
 ```tsx
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
-`useCourier` sends each file using the `file` field in a `multipart/form-data` request.
+`useUpload` sends each file using the `file` field in a `multipart/form-data` request.
 
 ## Server route
 
@@ -82,7 +82,7 @@ export const Route = createFileRoute("/upload")({
 });
 ```
 
-Start the application and use the upload UI. The route returns the metadata shape expected by `useCourier`:
+Start the application and use the upload UI. The route returns the metadata shape expected by `useUpload`:
 
 ```json
 {
@@ -117,7 +117,7 @@ Add authentication, authorization, file-type validation, and upload limits befor
 Once the basic upload works, configure a separate route for files larger than your chosen threshold:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
   fileChunking: {
     route: "/upload/chunk",

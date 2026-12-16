@@ -4,10 +4,10 @@ import { act, renderHook } from "@testing-library/react";
 import {
   FileError,
   UploadCancelledError,
-  useCourier,
+  useUpload,
   XhrRequestError,
   XhrResponseError,
-} from "../package/use-courier/index.js";
+} from "../package/headless-upload/index.js";
 import { MockXMLHttpRequest } from "./mock-xhr.js";
 
 function makeFile(sizeInBytes = 4, name = "test.txt") {
@@ -32,7 +32,7 @@ afterEach(() => {
 describe("addFile", () => {
   test("tracks the file as uploading and resolves with the server response on success", async () => {
     const { result } = renderHook(() =>
-      useCourier<{ url: string }>({ url: "/api/uploads" }),
+      useUpload<{ url: string }>({ url: "/api/uploads" }),
     );
 
     let uploadPromise!: Promise<unknown>;
@@ -74,7 +74,7 @@ describe("addFile", () => {
   test("resolves with an error result for a non-2xx response", async () => {
     const onUploadError = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", onUploadError }),
+      useUpload({ url: "/api/uploads", onUploadError }),
     );
 
     let uploadPromise!: Promise<unknown>;
@@ -97,7 +97,7 @@ describe("addFile", () => {
   });
 
   test("resolves with an error result for a network failure", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     let uploadPromise!: Promise<unknown>;
     act(() => {
@@ -125,7 +125,7 @@ describe("addFile", () => {
       const onUploadError = mock();
       const onUploadFinish = mock();
       const { result } = renderHook(() =>
-        useCourier({ url: "/api/uploads", onUploadError, onUploadFinish }),
+        useUpload({ url: "/api/uploads", onUploadError, onUploadFinish }),
       );
 
       let uploadPromise!: Promise<unknown>;
@@ -150,7 +150,7 @@ describe("addFile", () => {
   );
 
   test("rejects a non-File argument without making a request", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     let outcome: unknown;
     await act(async () => {
@@ -170,7 +170,7 @@ describe("addFile", () => {
       throw new Error("file too large");
     });
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         beforeUpload,
         onUploadError,
@@ -193,7 +193,7 @@ describe("addFile", () => {
 
 describe("retryUpload", () => {
   test("returns a FileError for an unknown id", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     let outcome: unknown;
     await act(async () => {
@@ -204,7 +204,7 @@ describe("retryUpload", () => {
   });
 
   test("returns a FileError when the file isn't in an error state", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile());
@@ -220,7 +220,7 @@ describe("retryUpload", () => {
   });
 
   test("re-uploads a failed file through a new request", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile());
@@ -253,14 +253,14 @@ describe("retryUpload", () => {
   test("can be called from inside onUploadError (#21)", async () => {
     let retryPromise: Promise<unknown> | undefined;
     const { result } = renderHook(() => {
-      const courier = useCourier({
+      const uploader = useUpload({
         url: "/api/uploads",
         onUploadError: ({ item }) => {
           // Only auto-retry the first failure.
-          if (!retryPromise) retryPromise = courier.retryUpload(item.id);
+          if (!retryPromise) retryPromise = uploader.retryUpload(item.id);
         },
       });
-      return courier;
+      return uploader;
     });
 
     let uploadPromise!: Promise<unknown>;
@@ -288,7 +288,7 @@ describe("retryUpload", () => {
   });
 
   test("a second call before a re-render doesn't start a duplicate upload", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     let uploadPromise!: Promise<unknown>;
     act(() => {
@@ -319,7 +319,7 @@ describe("retryUpload", () => {
     });
     const onUploadError = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", beforeUpload, onUploadError }),
+      useUpload({ url: "/api/uploads", beforeUpload, onUploadError }),
     );
 
     await act(async () => {
@@ -345,7 +345,7 @@ describe("retryUpload", () => {
       if (!allowed) throw new Error("Upload quota reached");
     });
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", beforeUpload }),
+      useUpload({ url: "/api/uploads", beforeUpload }),
     );
 
     await act(async () => {
@@ -373,7 +373,7 @@ describe("retryUpload", () => {
   test("runs onUploadRetry before beforeUpload on a retry", async () => {
     const calls: string[] = [];
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         beforeUpload: () => {
           calls.push("beforeUpload");
@@ -406,7 +406,7 @@ describe("retryUpload", () => {
       throw new Error("retry not allowed");
     });
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", onUploadRetry }),
+      useUpload({ url: "/api/uploads", onUploadRetry }),
     );
 
     act(() => {
@@ -435,7 +435,7 @@ describe("removeFile", () => {
   test("aborts an in-flight upload and drops it from files", async () => {
     const onRemoveFile = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", onRemoveFile }),
+      useUpload({ url: "/api/uploads", onRemoveFile }),
     );
 
     let uploadPromise!: Promise<unknown>;
@@ -458,7 +458,7 @@ describe("removeFile", () => {
     const onRemoveFile = mock();
     let addedId: string | undefined;
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         onRemoveFile,
         beforeUpload: ({ item }) => {
@@ -489,7 +489,7 @@ describe("removeFile", () => {
   test("is a no-op for an unknown id", () => {
     const onRemoveFile = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", onRemoveFile }),
+      useUpload({ url: "/api/uploads", onRemoveFile }),
     );
 
     act(() => {
@@ -503,7 +503,7 @@ describe("removeFile", () => {
 describe("unmount", () => {
   test("aborts every in-flight upload", async () => {
     const { result, unmount } = renderHook(() =>
-      useCourier({ url: "/api/uploads" }),
+      useUpload({ url: "/api/uploads" }),
     );
 
     let promiseA!: Promise<unknown>;
@@ -526,7 +526,7 @@ describe("unmount", () => {
 describe("chunked uploads", () => {
   test("uses the whole-file endpoint for files at or below the threshold", () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: { route: "/api/uploads/chunks", threshold: 10 },
       }),
@@ -542,7 +542,7 @@ describe("chunked uploads", () => {
 
   test("splits a file above the threshold into sequential chunk requests", async () => {
     const { result } = renderHook(() =>
-      useCourier<{ done: true }>({
+      useUpload<{ done: true }>({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -595,7 +595,7 @@ describe("chunked uploads", () => {
 
   test("reports progress cumulatively across chunks", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -629,7 +629,7 @@ describe("chunked uploads", () => {
 
   test("accepts any 2xx body for intermediate chunks, without parsing it", async () => {
     const { result } = renderHook(() =>
-      useCourier<{ done: true }>({
+      useUpload<{ done: true }>({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -669,7 +669,7 @@ describe("chunked uploads", () => {
 
   test("still requires valid JSON from the final chunk", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -707,7 +707,7 @@ describe("chunked uploads", () => {
 
   test("retries a failed chunk up to maxChunkRetries times before failing", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -745,7 +745,7 @@ describe("chunked uploads", () => {
 
   test("does not retry a chunk that was cancelled", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -778,7 +778,7 @@ describe("chunked uploads", () => {
 describe("resuming a failed chunk (retryUpload)", () => {
   test("resumes at the failed chunk under the same uploadId instead of restarting", async () => {
     const { result } = renderHook(() =>
-      useCourier<{ done: true }>({
+      useUpload<{ done: true }>({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -852,7 +852,7 @@ describe("resuming a failed chunk (retryUpload)", () => {
 
   test("reflects the resumed starting progress immediately, not a reset to 0", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -890,7 +890,7 @@ describe("resuming a failed chunk (retryUpload)", () => {
 
   test("a second retry after another failure resumes further along, still under the same uploadId", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -946,7 +946,7 @@ describe("resuming a failed chunk (retryUpload)", () => {
 
   test("does not share resume state between different files", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -978,7 +978,7 @@ describe("resuming a failed chunk (retryUpload)", () => {
 
 describe("overall", () => {
   test("starts as idle with zero progress when no files are tracked", () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     expect(result.current.overall).toEqual({
       status: "idle",
@@ -988,7 +988,7 @@ describe("overall", () => {
   });
 
   test("averageProgress is a simple mean, ignoring file size", () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile(80, "big.txt"));
@@ -1007,7 +1007,7 @@ describe("overall", () => {
   });
 
   test("weightedProgress accounts for file size, diverging from averageProgress", () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile(80, "big.txt"));
@@ -1027,7 +1027,7 @@ describe("overall", () => {
   });
 
   test("status is error if any file has errored, and the errored file's progress still counts", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile(50, "a.txt"));
@@ -1057,7 +1057,7 @@ describe("overall", () => {
   });
 
   test("status is uploading if any file is uploading, even if others are done", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile(10, "a.txt"));
@@ -1076,7 +1076,7 @@ describe("overall", () => {
   });
 
   test("status is processing if any file is processing and none are uploading or errored", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile(10, "a.txt"));
@@ -1099,7 +1099,7 @@ describe("overall", () => {
   });
 
   test("status is done only when every tracked file is done", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile(10, "a.txt"));
@@ -1122,7 +1122,7 @@ describe("overall", () => {
   });
 
   test("removing a file updates the aggregate immediately", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile(10, "a.txt"));
@@ -1165,7 +1165,7 @@ describe("throwing callbacks (#24)", () => {
     const onUploadError = mock();
     const onUploadFinish = mock();
     const { result } = renderHook(() =>
-      useCourier<{ ok: true }>({
+      useUpload<{ ok: true }>({
         url: "/api/uploads",
         onUploadSuccess: () => {
           throw bug;
@@ -1197,7 +1197,7 @@ describe("throwing callbacks (#24)", () => {
     const bug = new Error("bug in onUploadError");
     const onUploadFinish = mock();
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         onUploadError: () => {
           throw bug;
@@ -1228,7 +1228,7 @@ describe("throwing callbacks (#24)", () => {
 
   test("a throwing onUploadError after a beforeUpload rejection still resolves", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         beforeUpload: () => {
           throw new Error("rejected");
@@ -1250,7 +1250,7 @@ describe("throwing callbacks (#24)", () => {
 
   test("a throwing onUploadFinish doesn't change the result", async () => {
     const { result } = renderHook(() =>
-      useCourier<{ ok: true }>({
+      useUpload<{ ok: true }>({
         url: "/api/uploads",
         onUploadFinish: () => {
           throw new Error("bug in onUploadFinish");
@@ -1276,7 +1276,7 @@ describe("throwing callbacks (#24)", () => {
   test("a throwing onRemoveFile doesn't make removeFile throw", async () => {
     let addedId: string | undefined;
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         beforeUpload: ({ item }) => {
           addedId = item.id;
@@ -1306,19 +1306,19 @@ describe("callbacks use the latest render (#29)", () => {
   test("callbacks see current state, not the state from when the upload started", async () => {
     const { result } = renderHook(() => {
       const [done, setDone] = React.useState<string[]>([]);
-      const courier = useCourier({
+      const uploader = useUpload({
         url: "/api/uploads",
         // Deliberately not the functional setState form.
         onUploadSuccess: ({ item }) => setDone([...done, item.file.name]),
       });
-      return { courier, done };
+      return { uploader, done };
     });
 
     let first!: Promise<unknown>;
     let second!: Promise<unknown>;
     act(() => {
-      first = result.current.courier.addFile(makeFile(4, "one.txt"));
-      second = result.current.courier.addFile(makeFile(4, "two.txt"));
+      first = result.current.uploader.addFile(makeFile(4, "one.txt"));
+      second = result.current.uploader.addFile(makeFile(4, "two.txt"));
     });
     const [xhrOne, xhrTwo] = MockXMLHttpRequest.instances;
 
@@ -1339,7 +1339,7 @@ describe("callbacks use the latest render (#29)", () => {
     const replacement = mock();
     const { result, rerender } = renderHook(
       ({ onUploadSuccess }) =>
-        useCourier({ url: "/api/uploads", onUploadSuccess }),
+        useUpload({ url: "/api/uploads", onUploadSuccess }),
       { initialProps: { onUploadSuccess: original } },
     );
 
@@ -1359,7 +1359,7 @@ describe("callbacks use the latest render (#29)", () => {
   });
 
   test("a retry uses the latest url", async () => {
-    const { result, rerender } = renderHook(({ url }) => useCourier({ url }), {
+    const { result, rerender } = renderHook(({ url }) => useUpload({ url }), {
       initialProps: { url: "/api/v1/uploads" },
     });
 
@@ -1388,7 +1388,7 @@ describe("callback item reflects the file's current state (#19)", () => {
   test("beforeUpload receives the tracked item", () => {
     const beforeUpload = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", beforeUpload }),
+      useUpload({ url: "/api/uploads", beforeUpload }),
     );
 
     act(() => {
@@ -1404,7 +1404,7 @@ describe("callback item reflects the file's current state (#19)", () => {
     const onUploadSuccess = mock();
     const onUploadFinish = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", onUploadSuccess, onUploadFinish }),
+      useUpload({ url: "/api/uploads", onUploadSuccess, onUploadFinish }),
     );
 
     let uploadPromise!: Promise<unknown>;
@@ -1426,7 +1426,7 @@ describe("callback item reflects the file's current state (#19)", () => {
   test("onUploadError sees the file as errored, with its progress when it failed", async () => {
     const onUploadError = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", onUploadError }),
+      useUpload({ url: "/api/uploads", onUploadError }),
     );
 
     let uploadPromise!: Promise<unknown>;
@@ -1449,7 +1449,7 @@ describe("callback item reflects the file's current state (#19)", () => {
   test("a successful retry reports done, not the error state it started from", async () => {
     const onUploadSuccess = mock();
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", onUploadSuccess }),
+      useUpload({ url: "/api/uploads", onUploadSuccess }),
     );
 
     let uploadPromise!: Promise<unknown>;
@@ -1479,7 +1479,7 @@ describe("callback item reflects the file's current state (#19)", () => {
     const onUploadError = mock();
     let addedId: string | undefined;
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         onUploadError,
         beforeUpload: ({ item }) => {
@@ -1511,7 +1511,7 @@ describe("request options (#20)", () => {
   }
 
   test('defaults: POST, the file under "file", no headers, no credentials', () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile());
@@ -1527,7 +1527,7 @@ describe("request options (#20)", () => {
 
   test("sends method, static headers, withCredentials, fieldName, and formFields", () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         method: "PUT",
         headers: { Authorization: "Bearer abc", "X-Client": "web" },
@@ -1562,7 +1562,7 @@ describe("request options (#20)", () => {
       originalName: item.file.name,
     }));
     const { result } = renderHook(() =>
-      useCourier({ url: "/api/uploads", headers, formFields }),
+      useUpload({ url: "/api/uploads", headers, formFields }),
     );
 
     act(() => {
@@ -1579,7 +1579,7 @@ describe("request options (#20)", () => {
     let token = 0;
     const headers = mock(() => ({ Authorization: `Bearer ${++token}` }));
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         headers,
         method: "PATCH",
@@ -1643,7 +1643,7 @@ describe("request options (#20)", () => {
       resolveToken = resolve;
     });
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         headers: async () => ({ Authorization: `Bearer ${await token}` }),
       }),
@@ -1672,7 +1672,7 @@ describe("request options (#20)", () => {
     let addedId: string | undefined;
     const onUploadError = mock();
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         headers: () =>
           new Promise<Record<string, string>>((resolve) => {
@@ -1709,7 +1709,7 @@ describe("request options (#20)", () => {
   test("unmounting while async headers are pending never starts a request", async () => {
     let resolveHeaders!: (headers: Record<string, string>) => void;
     const { result, unmount } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         headers: () =>
           new Promise<Record<string, string>>((resolve) => {
@@ -1761,7 +1761,7 @@ describe("request options (#20)", () => {
     async (_label, options) => {
       const onUploadError = mock();
       const { result } = renderHook(() =>
-        useCourier({ url: "/api/uploads", onUploadError, ...options }),
+        useUpload({ url: "/api/uploads", onUploadError, ...options }),
       );
 
       let outcome: unknown;
@@ -1778,7 +1778,7 @@ describe("request options (#20)", () => {
 
   test("a non-Error thrown from headers is wrapped in an Error", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         headers: () => {
           throw "no session";
@@ -1804,7 +1804,7 @@ describe("response details (#20)", () => {
   ])(
     "XhrResponseError carries the status and body for %s",
     async (_label, status, body) => {
-      const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+      const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
       let uploadPromise!: Promise<unknown>;
       act(() => {
@@ -1826,7 +1826,7 @@ describe("response details (#20)", () => {
 
   test("a final chunk's error carries its status", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -1865,7 +1865,7 @@ describe("response details (#20)", () => {
   test("onUploadSuccess receives the parsed response as data", async () => {
     const received: string[] = [];
     const { result } = renderHook(() =>
-      useCourier<{ url: string }>({
+      useUpload<{ url: string }>({
         url: "/api/uploads",
         onUploadSuccess: ({ data }) => {
           // data is typed as the response type.
@@ -1891,7 +1891,7 @@ describe("response details (#20)", () => {
   test("a chunked upload's onUploadSuccess gets the final chunk's response", async () => {
     const onUploadSuccess = mock();
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         onUploadSuccess,
         fileChunking: {
@@ -1932,7 +1932,7 @@ describe("invalid chunk size (#27)", () => {
     async (_label, chunking) => {
       const onUploadError = mock();
       const { result } = renderHook(() =>
-        useCourier({
+        useUpload({
           url: "/api/uploads",
           onUploadError,
           fileChunking: { route: "/api/uploads/chunks", ...chunking },
@@ -1955,7 +1955,7 @@ describe("invalid chunk size (#27)", () => {
 
   test("threshold 0 with an explicit chunkSize chunks every file", async () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -1994,7 +1994,7 @@ describe("ids without crypto.randomUUID (#28)", () => {
   });
 
   test("addFile uploads instead of throwing, with a v4 UUID id", async () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     let uploadPromise!: Promise<unknown>;
     expect(() =>
@@ -2016,7 +2016,7 @@ describe("ids without crypto.randomUUID (#28)", () => {
 
   test("chunked uploads get a v4 UUID uploadId", () => {
     const { result } = renderHook(() =>
-      useCourier({
+      useUpload({
         url: "/api/uploads",
         fileChunking: {
           route: "/api/uploads/chunks",
@@ -2034,7 +2034,7 @@ describe("ids without crypto.randomUUID (#28)", () => {
   });
 
   test("fallback ids are unique", () => {
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       for (let i = 0; i < 200; i++) void result.current.addFile(makeFile());
@@ -2047,7 +2047,7 @@ describe("ids without crypto.randomUUID (#28)", () => {
   test("still works with no Web Crypto randomness at all", () => {
     // @ts-expect-error -- simulating an environment without getRandomValues
     crypto.getRandomValues = undefined;
-    const { result } = renderHook(() => useCourier({ url: "/api/uploads" }));
+    const { result } = renderHook(() => useUpload({ url: "/api/uploads" }));
 
     act(() => {
       void result.current.addFile(makeFile());

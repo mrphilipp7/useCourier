@@ -35,9 +35,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme}
-      // courier-demo scopes the shadcn color variables (see shadcn.css) onto
+      // upload-demo scopes the shadcn color variables (see shadcn.css) onto
       // the toasts themselves, wherever Sonner ends up rendering them.
-      className="toaster group courier-demo"
+      className="toaster group upload-demo"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

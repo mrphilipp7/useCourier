@@ -1,12 +1,12 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "./package/use-courier",
+    "rootDir": "./package/headless-upload",
     "outDir": "./dist",
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
     "noEmit": false
   },
-  "include": ["package/use-courier/**/*.ts"]
+  "include": ["package/headless-upload/**/*.ts"]
 }

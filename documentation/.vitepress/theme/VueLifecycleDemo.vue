@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 import { useData } from "vitepress";
 import { Toaster, toast } from "vue-sonner";
 import "vue-sonner/style.css";
-import { useCourier } from "../../../package/use-courier/vue/index.js";
+import { useUpload } from "../../../package/headless-upload/vue/index.js";
 import { installDemoXHR } from "./demo-xhr";
 import VueDemoFileList from "./VueDemoFileList.vue";
 
@@ -25,7 +25,7 @@ onBeforeUnmount(() => restoreXHR?.());
 // Follow VitePress's light/dark toggle, like the React demo's Toaster.
 const { isDark } = useData();
 
-const { files, addFile, retryUpload, removeFile } = useCourier<{
+const { files, addFile, retryUpload, removeFile } = useUpload<{
   url: string;
 }>({
   url: "/demo/uploads",
@@ -72,7 +72,7 @@ function handleFileChange(event: Event) {
 </script>
 
 <template>
-  <div class="courier-demo not-prose rounded-xl border bg-card p-4 text-sm">
+  <div class="upload-demo not-prose rounded-xl border bg-card p-4 text-sm">
     <p class="mb-3 text-muted-foreground">
       The Vue tab of the code above, running for real against a simulated upload
       (no files leave your browser). Each lifecycle callback shows a
@@ -113,7 +113,7 @@ function handleFileChange(event: Event) {
       :visible-toasts="6"
       :duration="8000"
       :theme="isDark ? 'dark' : 'light'"
-      class="toaster group courier-demo"
+      class="toaster group upload-demo"
       :style="{
         '--normal-bg': 'var(--popover)',
         '--normal-text': 'var(--popover-foreground)',

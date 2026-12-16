@@ -1,6 +1,6 @@
 /*
  * Real shadcn/Tailwind styling for the Attachment demo, scoped to
- * `.courier-demo` instead of :root/*\/body/html — this file sits inside
+ * `.upload-demo` instead of :root/*\/body/html — this file sits inside
  * VitePress's own themed site, and shadcn's generated base layer
  * (`* { @apply border-border }`, `body { @apply bg-background ... }`)
  * would otherwise recolor every border and background on every doc page.
@@ -36,7 +36,7 @@
   --radius-xl: calc(var(--radius) * 1.4);
 }
 
-.courier-demo {
+.upload-demo {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -58,7 +58,7 @@
   --radius: 0.625rem;
 }
 
-.dark .courier-demo {
+.dark .upload-demo {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -79,8 +79,8 @@
   --ring: oklch(0.556 0 0);
 }
 
-.courier-demo,
-.courier-demo * {
+.upload-demo,
+.upload-demo * {
   border-color: var(--border);
   outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
 }

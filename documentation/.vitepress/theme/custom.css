@@ -1,0 +1,58 @@
+/* The logo banner above the home page title. Matches the hero's width and
+   side padding at each breakpoint: 1280px is the hero's 1152px of content
+   plus 64px of padding on each side. */
+.hero-banner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 0;
+}
+
+.hero-banner img {
+  display: block;
+  width: 100%;
+  /* Trims the empty space above and below the logo (the file is 1408x469), so
+     the Get Started button fits on screen without scrolling. */
+  aspect-ratio: 1408 / 330;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* One logo per color theme. VitePress puts .dark on <html> in dark mode. */
+.hero-banner .dark-only,
+.dark .hero-banner .light-only {
+  display: none;
+}
+
+.dark .hero-banner .dark-only {
+  display: block;
+}
+
+/* The hero normally pulls itself up under the nav bar; with the banner above
+   it, it starts below the banner instead. */
+.VPHome .hero-banner + .VPHero {
+  margin-top: 0;
+  padding-top: 32px;
+}
+
+@media (min-width: 640px) {
+  .hero-banner {
+    padding: 32px 48px 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero-banner {
+    padding: 24px 64px 0;
+  }
+
+  .VPHome .hero-banner + .VPHero {
+    padding-top: 32px;
+  }
+
+  /* There's no image beside the hero, so the headline can use the full width
+     and stay on one line. */
+  .VPHome .hero-banner + .VPHero .main,
+  .VPHome .hero-banner + .VPHero .heading .text {
+    max-width: none;
+  }
+}

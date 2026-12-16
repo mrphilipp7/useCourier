@@ -22,5 +22,5 @@
     "types": ["bun"],
     "noEmit": true
   },
-  "include": ["package/use-courier/**/*.ts", "tests/**/*.ts"]
+  "include": ["package/headless-upload/**/*.ts", "tests/**/*.ts"]
 }

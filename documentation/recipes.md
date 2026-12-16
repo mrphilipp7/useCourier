@@ -9,11 +9,11 @@ Send a token with every request using `headers`. Passing a function means it's c
 ::: code-group
 
 ```tsx [React]
-import { useCourier, XhrResponseError } from "use-courier";
+import { useUpload, XhrResponseError } from "headless-upload";
 import { getAccessToken } from "./auth"; // your auth library's token getter
 
 export function AuthenticatedUpload() {
-  const { files, addFile } = useCourier({
+  const { files, addFile } = useUpload({
     url: "https://api.example.com/uploads",
     headers: async () => ({
       Authorization: `Bearer ${await getAccessToken()}`,
@@ -46,10 +46,10 @@ export function AuthenticatedUpload() {
 
 ```vue [Vue]
 <script setup lang="ts">
-import { useCourier, XhrResponseError } from "use-courier/vue";
+import { useUpload, XhrResponseError } from "headless-upload/vue";
 import { getAccessToken } from "./auth"; // your auth library's token getter
 
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "https://api.example.com/uploads",
   headers: async () => ({
     Authorization: `Bearer ${await getAccessToken()}`,
@@ -87,14 +87,14 @@ Throw from `beforeUpload` to reject a file before any request is made. The rejec
 
 ```tsx [React]
 import { useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "application/pdf"];
 
 export function ValidatedUpload() {
   const [message, setMessage] = useState("");
-  const { files, addFile } = useCourier({
+  const { files, addFile } = useUpload({
     url: "/api/uploads",
     beforeUpload: ({ item }) => {
       if (!ALLOWED_TYPES.includes(item.file.type)) {
@@ -135,13 +135,13 @@ export function ValidatedUpload() {
 ```vue [Vue]
 <script setup lang="ts">
 import { ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "application/pdf"];
 
 const message = ref("");
-const { files, addFile } = useCourier({
+const { files, addFile } = useUpload({
   url: "/api/uploads",
   beforeUpload: ({ item }) => {
     if (!ALLOWED_TYPES.includes(item.file.type)) {
@@ -187,11 +187,11 @@ Call `addFile` for each dropped file. `preventDefault` in `onDragOver` is what t
 
 ```tsx [React]
 import { useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 export function DropZone() {
   const [isDragging, setIsDragging] = useState(false);
-  const { files, addFile } = useCourier({ url: "/api/uploads" });
+  const { files, addFile } = useUpload({ url: "/api/uploads" });
 
   function handleDrop(event: React.DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -230,10 +230,10 @@ export function DropZone() {
 ```vue [Vue]
 <script setup lang="ts">
 import { ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
 const isDragging = ref(false);
-const { files, addFile } = useCourier({ url: "/api/uploads" });
+const { files, addFile } = useUpload({ url: "/api/uploads" });
 
 function handleDrop(event: DragEvent) {
   isDragging.value = false;
@@ -271,7 +271,7 @@ Show a thumbnail as soon as a file is added, before it finishes uploading. `URL.
 
 ```tsx [React]
 import { useEffect, useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 function ImagePreview({ file }: { file: File }) {
   const [src, setSrc] = useState<string>();
@@ -295,7 +295,7 @@ function ImagePreview({ file }: { file: File }) {
 }
 
 export function ImageUpload() {
-  const { files, addFile } = useCourier({ url: "/api/uploads" });
+  const { files, addFile } = useUpload({ url: "/api/uploads" });
 
   return (
     <>
@@ -325,9 +325,9 @@ export function ImageUpload() {
 ```vue [Vue]
 <script setup lang="ts">
 import { onBeforeUnmount, shallowRef, watch } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({ url: "/api/uploads" });
+const { files, addFile } = useUpload({ url: "/api/uploads" });
 
 // One preview URL per image file, created when it's added and revoked
 // when it's removed, so the browser can free the memory.
@@ -382,7 +382,7 @@ Call `retryUpload` from `onUploadError`, waiting longer after each failure: 1 se
 
 ```tsx [React]
 import { useEffect, useRef } from "react";
-import { useCourier, XhrRequestError, XhrResponseError } from "use-courier";
+import { useUpload, XhrRequestError, XhrResponseError } from "headless-upload";
 
 const MAX_RETRIES = 3;
 
@@ -396,7 +396,7 @@ export function AutoRetryUpload() {
     return () => pending.forEach(clearTimeout);
   }, []);
 
-  const courier = useCourier({
+  const uploader = useUpload({
     url: "/api/uploads",
     onUploadError: ({ item, error }) => {
       const retryable =
@@ -409,7 +409,7 @@ export function AutoRetryUpload() {
       const timer = setTimeout(
         () => {
           timers.current.delete(timer);
-          void courier.retryUpload(item.id);
+          void uploader.retryUpload(item.id);
         },
         1000 * 2 ** attempt,
       );
@@ -425,10 +425,10 @@ export function AutoRetryUpload() {
         type="file"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) courier.addFile(file);
+          if (file) uploader.addFile(file);
         }}
       />
-      {courier.files.map((item) => (
+      {uploader.files.map((item) => (
         <p key={item.id}>
           {item.file.name}: {item.status}
         </p>
@@ -441,7 +441,11 @@ export function AutoRetryUpload() {
 ```vue [Vue]
 <script setup lang="ts">
 import { onBeforeUnmount } from "vue";
-import { useCourier, XhrRequestError, XhrResponseError } from "use-courier/vue";
+import {
+  useUpload,
+  XhrRequestError,
+  XhrResponseError,
+} from "headless-upload/vue";
 
 const MAX_RETRIES = 3;
 const attempts = new Map<string, number>();
@@ -450,7 +454,7 @@ const timers = new Set<ReturnType<typeof setTimeout>>();
 // Don't start a retry after the component is gone.
 onBeforeUnmount(() => timers.forEach(clearTimeout));
 
-const courier = useCourier({
+const uploader = useUpload({
   url: "/api/uploads",
   onUploadError: ({ item, error }) => {
     const retryable =
@@ -463,7 +467,7 @@ const courier = useCourier({
     const timer = setTimeout(
       () => {
         timers.delete(timer);
-        void courier.retryUpload(item.id);
+        void uploader.retryUpload(item.id);
       },
       1000 * 2 ** attempt,
     );
@@ -472,7 +476,7 @@ const courier = useCourier({
   onUploadSuccess: ({ item }) => attempts.delete(item.id),
   onRemoveFile: ({ item }) => attempts.delete(item.id),
 });
-const { files, addFile } = courier;
+const { files, addFile } = uploader;
 
 function handleFileChange(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
@@ -500,13 +504,13 @@ Use `overall` to keep a form's submit button disabled until every file is done, 
 
 ```tsx [React]
 import { useState } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 type UploadResponse = { url: string };
 
 export function UploadForm() {
   const [urls, setUrls] = useState(() => new Map<string, string>());
-  const { files, addFile, overall } = useCourier<UploadResponse>({
+  const { files, addFile, overall } = useUpload<UploadResponse>({
     url: "/api/uploads",
     onUploadSuccess: ({ item, data }) => {
       setUrls((prev) => new Map(prev).set(item.id, data.url));
@@ -548,12 +552,12 @@ export function UploadForm() {
 ```vue [Vue]
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
 type UploadResponse = { url: string };
 
 const urls = ref(new Map<string, string>());
-const { files, addFile, overall } = useCourier<UploadResponse>({
+const { files, addFile, overall } = useUpload<UploadResponse>({
   url: "/api/uploads",
   onUploadSuccess: ({ item, data }) => {
     urls.value.set(item.id, data.url);
@@ -607,10 +611,10 @@ Closing or reloading the page cancels every upload in progress. Ask the browser 
 
 ```tsx [React]
 import { useEffect } from "react";
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
 export function UploadWithLeaveWarning() {
-  const { files, addFile } = useCourier({ url: "/api/uploads" });
+  const { files, addFile } = useUpload({ url: "/api/uploads" });
   const isUploading = files.some(
     (item) => item.status === "uploading" || item.status === "processing",
   );
@@ -648,9 +652,9 @@ export function UploadWithLeaveWarning() {
 ```vue [Vue]
 <script setup lang="ts">
 import { computed, watchEffect } from "vue";
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { files, addFile } = useCourier({ url: "/api/uploads" });
+const { files, addFile } = useUpload({ url: "/api/uploads" });
 const isUploading = computed(() =>
   files.value.some(
     (item) => item.status === "uploading" || item.status === "processing",

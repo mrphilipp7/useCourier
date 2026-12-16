@@ -4,29 +4,29 @@ This example implements the standard upload endpoint from the [Backend Integrati
 
 ## Client setup
 
-Point `useCourier` at the Hono route:
+Point `useUpload` at the Hono route:
 
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
 ```ts [Vue]
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
 :::
 
-`useCourier` sends files as `multipart/form-data` with the field name `file`.
+`useUpload` sends files as `multipart/form-data` with the field name `file`.
 
 ## Hono route
 
@@ -84,7 +84,7 @@ This example logs file metadata instead of storing the files. In a production ap
 For files larger than a configured threshold, point `fileChunking.route` at a second Hono route:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
   fileChunking: {
     route: "/upload/chunk",

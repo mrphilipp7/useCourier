@@ -1,20 +1,20 @@
 # Next.js
 
-This example uses a Next.js App Router Route Handler to receive the `multipart/form-data` requests sent by `useCourier`. It covers a basic upload first, then adds chunking as a separate advanced route.
+This example uses a Next.js App Router Route Handler to receive the `multipart/form-data` requests sent by `useUpload`. It covers a basic upload first, then adds chunking as a separate advanced route.
 
 ## Client setup
 
-Point `useCourier` at the Route Handler:
+Point `useUpload` at the Route Handler:
 
 ```tsx
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/upload",
 });
 ```
 
-`useCourier` sends each file in the `file` field of a `multipart/form-data` request.
+`useUpload` sends each file in the `file` field of a `multipart/form-data` request.
 
 ## Route Handler
 
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
 }
 ```
 
-The route returns the metadata shape expected by `useCourier`:
+The route returns the metadata shape expected by `useUpload`:
 
 ```json
 {
@@ -113,7 +113,7 @@ For deployments such as Vercel, replace the filesystem calls with durable object
 Once the basic upload works, configure a separate route for files larger than your chosen threshold:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/api/upload",
   fileChunking: {
     route: "/api/upload/chunk",

@@ -8,16 +8,16 @@ import {
   type MaybeRefOrGetter,
   type ShallowRef,
 } from "vue";
-import { createCourier } from "../create-courier.js";
+import { createUploader } from "../create-uploader.js";
 import { getOverallUploadState } from "../overall.js";
 import type {
-  CourierOptions,
+  UploadOptions,
   OverallUploadState,
   UploadItem,
   UploadResult,
 } from "../types.js";
 
-export type UseCourierReturn<TUploadResponse> = {
+export type UseUploadReturn<TUploadResponse> = {
   /** Every tracked file. Replaced (not mutated) on each change. */
   files: Readonly<ShallowRef<UploadItem[]>>;
   /** Aggregate status/progress across every tracked file. */
@@ -28,7 +28,7 @@ export type UseCourierReturn<TUploadResponse> = {
 };
 
 /**
- * #35: the Vue 3 composable — a thin adapter over the same createCourier
+ * #35: the Vue 3 composable — a thin adapter over the same createUploader
  * core the React hook uses, so behavior is identical.
  *
  * options can be a plain object, a ref, or a getter. It's resolved with
@@ -42,17 +42,17 @@ export type UseCourierReturn<TUploadResponse> = {
  * progress are cancelled when that scope is disposed — e.g. the component
  * unmounts. Outside a scope, nothing is cancelled automatically.
  */
-export function useCourier<TUploadResponse = unknown>(
-  options: MaybeRefOrGetter<CourierOptions<TUploadResponse>>,
-): UseCourierReturn<TUploadResponse> {
-  const courier = createCourier<TUploadResponse>(() => toValue(options));
+export function useUpload<TUploadResponse = unknown>(
+  options: MaybeRefOrGetter<UploadOptions<TUploadResponse>>,
+): UseUploadReturn<TUploadResponse> {
+  const uploader = createUploader<TUploadResponse>(() => toValue(options));
 
   // shallowRef: the core replaces the array (and each changed item) rather
   // than mutating it, so a reference change is all Vue needs to see — and a
   // deep ref would wrap every File in a proxy.
-  const files = shallowRef(courier.getFiles());
-  const unsubscribe = courier.subscribe(() => {
-    files.value = courier.getFiles();
+  const files = shallowRef(uploader.getFiles());
+  const unsubscribe = uploader.subscribe(() => {
+    files.value = uploader.getFiles();
   });
 
   const overall = computed(() => getOverallUploadState(files.value));
@@ -60,15 +60,15 @@ export function useCourier<TUploadResponse = unknown>(
   if (getCurrentScope()) {
     onScopeDispose(() => {
       unsubscribe();
-      courier.abortAll();
+      uploader.abortAll();
     });
   }
 
   return {
     files,
     overall,
-    addFile: courier.addFile,
-    retryUpload: courier.retryUpload,
-    removeFile: courier.removeFile,
+    addFile: uploader.addFile,
+    retryUpload: uploader.retryUpload,
+    removeFile: uploader.removeFile,
   };
 }

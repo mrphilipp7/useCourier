@@ -1,6 +1,6 @@
 # License
 
-`use-courier` is released under the MIT License.
+`headless-upload` is released under the MIT License.
 
 Copyright (c) 2026 Zach Philipp
 

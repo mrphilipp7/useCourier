@@ -1,6 +1,6 @@
 # Express
 
-This example uses Express and Multer to handle the `multipart/form-data` requests sent by `useCourier`.
+This example uses Express and Multer to handle the `multipart/form-data` requests sent by `useUpload`.
 
 ## Install dependencies
 
@@ -20,17 +20,17 @@ Start with a standard upload endpoint. It accepts one or more files under the `f
 ::: code-group
 
 ```tsx [React]
-import { useCourier } from "use-courier";
+import { useUpload } from "headless-upload";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
 
 ```ts [Vue]
-import { useCourier } from "use-courier/vue";
+import { useUpload } from "headless-upload/vue";
 
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
 });
 ```
@@ -106,7 +106,7 @@ Run the server with:
 npx tsx server.ts
 ```
 
-The standard route returns the response shape expected by `useCourier`:
+The standard route returns the response shape expected by `useUpload`:
 
 ```json
 {
@@ -122,7 +122,7 @@ The standard route returns the response shape expected by `useCourier`:
 Once the basic upload works, add chunking for large files. Configure a separate route in the client:
 
 ```tsx
-const { addFile } = useCourier({
+const { addFile } = useUpload({
   url: "/upload",
   fileChunking: {
     route: "/upload/chunk",
