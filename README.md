@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" alt="headless-upload logo" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo.png" />
+    <img src="assets/logo-light.png" alt="headless-upload logo" width="100%" />
+  </picture>
 </p>
 
 # headless-upload
